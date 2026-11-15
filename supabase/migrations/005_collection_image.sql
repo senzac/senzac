@@ -1,0 +1,1 @@
+alter table collections add column image_url text;
