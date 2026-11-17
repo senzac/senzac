@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import CartLink from "@/components/CartLink";
 
 const iconProps = {
   width: 22,
@@ -34,15 +35,6 @@ function HeartIcon() {
   return (
     <svg {...iconProps}>
       <path d="M12 20s-7-4.4-9-9.2C1.6 7.3 3.8 4 7 4c2 0 3.4 1 5 3 1.6-2 3-3 5-3 3.2 0 5.4 3.3 4 6.8C19 15.6 12 20 12 20z" />
-    </svg>
-  );
-}
-
-function BagIcon() {
-  return (
-    <svg {...iconProps}>
-      <path d="M5 8h14l-1 12H6L5 8z" />
-      <path d="M9 8V6a3 3 0 016 0v2" />
     </svg>
   );
 }
@@ -96,9 +88,7 @@ export default function Header() {
           <Link href="/wishlist" aria-label="Wishlist" className="hover:opacity-60">
             <HeartIcon />
           </Link>
-          <Link href="/cart" aria-label="Shopping bag" className="hover:opacity-60">
-            <BagIcon />
-          </Link>
+          <CartLink />
         </div>
       </div>
 

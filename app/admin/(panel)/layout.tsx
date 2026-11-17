@@ -14,9 +14,14 @@ export const metadata: Metadata = {
 
 const links = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/collections", label: "Collections" },
   { href: "/admin/size-charts", label: "Size Charts" },
+  { href: "/admin/bundles", label: "Bundles" },
+  { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin/shipping", label: "Shipping" },
+  { href: "/admin/payment", label: "Payment" },
 ];
 
 async function AdminShell({ children }: { children: React.ReactNode }) {

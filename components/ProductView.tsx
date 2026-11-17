@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCart } from "@/lib/cart-store";
 
 export type ViewVariant = {
   id: string;
@@ -122,6 +124,9 @@ export default function ProductView({
   variants: ViewVariant[];
   bundles: ViewBundle[];
 }) {
+  const router = useRouter();
+  const cart = useCart();
+
   const colors = Array.from(new Set(variants.map((v) => v.color)));
   const initial = variants.find((v) => v.stock > 0) ?? variants[0];
 
@@ -129,8 +134,8 @@ export default function ProductView({
   const [color, setColor] = useState(initial?.color ?? "");
   const [qty, setQty] = useState(1);
   const [side, setSide] = useState<"front" | "back">("front");
+  const [added, setAdded] = useState(false);
 
-  // Shudhu selected color-er size-gulo
   const sizes = Array.from(
     new Set(variants.filter((v) => v.color === color).map((v) => v.size))
   ).sort((a, b) => sizeRank(a) - sizeRank(b));
@@ -162,6 +167,19 @@ export default function ProductView({
     setColor(c);
     if (next) setSize(next.size);
     setQty(1);
+    setAdded(false);
+  }
+
+  function addToCart() {
+    if (!variant || !inStock) return;
+    cart.add(variant.id, qty);
+    setAdded(true);
+  }
+
+  function buyNow() {
+    if (!variant || !inStock) return;
+    cart.add(variant.id, qty);
+    router.push("/checkout");
   }
 
   return (
@@ -273,6 +291,7 @@ export default function ProductView({
                       onClick={() => {
                         setSize(s);
                         setQty(1);
+                        setAdded(false);
                       }}
                       className={`min-w-12 border px-4 py-2 text-sm ${
                         s === size
@@ -303,7 +322,10 @@ export default function ProductView({
                 <div className="flex items-center border border-line">
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    onClick={() => {
+                      setQty((q) => Math.max(1, q - 1));
+                      setAdded(false);
+                    }}
                     disabled={!inStock}
                     className="h-10 w-10 text-lg disabled:opacity-40"
                     aria-label="Decrease quantity"
@@ -313,7 +335,10 @@ export default function ProductView({
                   <span className="w-10 text-center text-sm">{qty}</span>
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.min(maxQty, q + 1))}
+                    onClick={() => {
+                      setQty((q) => Math.min(maxQty, q + 1));
+                      setAdded(false);
+                    }}
                     disabled={!inStock}
                     className="h-10 w-10 text-lg disabled:opacity-40"
                     aria-label="Increase quantity"
@@ -345,19 +370,21 @@ export default function ProductView({
             </div>
           )}
 
-          {/* Buttons (cart/wishlist porer step-e chalu hobe) */}
+          {/* Buttons */}
           <div className="mt-8 space-y-3">
             <button
               type="button"
-              disabled
-              className="w-full bg-foreground py-3 text-sm uppercase tracking-wider text-background opacity-40"
+              onClick={addToCart}
+              disabled={!inStock}
+              className="w-full bg-foreground py-3 text-sm uppercase tracking-wider text-background disabled:opacity-40"
             >
-              Add to Cart
+              {inStock || !variant ? "Add to Cart" : "Sold Out"}
             </button>
             <button
               type="button"
-              disabled
-              className="w-full border border-foreground py-3 text-sm uppercase tracking-wider opacity-40"
+              onClick={buyNow}
+              disabled={!inStock}
+              className="w-full border border-foreground py-3 text-sm uppercase tracking-wider disabled:opacity-40"
             >
               Buy Now
             </button>
@@ -368,9 +395,15 @@ export default function ProductView({
             >
               Add to Wishlist
             </button>
-            <p className="text-xs text-muted">
-              Cart, Buy Now ar Wishlist porer phase-e chalu hobe.
-            </p>
+
+            {added && (
+              <p className="text-sm">
+                Added to your cart.{" "}
+                <Link href="/cart" className="underline">
+                  View cart
+                </Link>
+              </p>
+            )}
           </div>
 
           {/* Info sections */}

@@ -1,88 +1,58 @@
-import { Suspense } from "react";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
-import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { adminLogout } from "../login/actions";
 
-export const metadata: Metadata = {
-  title: "SENZAC Admin",
-  robots: { index: false, follow: false },
-};
-
-const links = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/collections", label: "Collections" },
-  { href: "/admin/size-charts", label: "Size Charts" },
-];
-
-async function AdminShell({ children }: { children: React.ReactNode }) {
+export default async function AdminDashboard() {
   await connection();
 
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
-  if (!user) redirect("/admin/login");
+  const [products, collections, coupons] = await Promise.all([
+    supabase
+      .from("products")
+      .select("id", { count: "exact", head: true })
+      .eq("is_archived", false),
+    supabase.from("collections").select("id", { count: "exact", head: true }),
+    supabase
+      .from("coupons")
+      .select("id", { count: "exact", head: true })
+      .eq("is_active", true),
+  ]);
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (profile?.role !== "admin") redirect("/admin/login");
+  const cards = [
+    { label: "Products", value: products.count ?? 0, href: "/admin/products" },
+    {
+      label: "Collections",
+      value: collections.count ?? 0,
+      href: "/admin/collections",
+    },
+    {
+      label: "Active coupons",
+      value: coupons.count ?? 0,
+      href: "/admin/coupons",
+    },
+  ];
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="flex w-56 shrink-0 flex-col border-r border-line bg-white p-5">
-        <div className="mb-8 flex items-center gap-2">
-          <Image src="/logo/icon-black.svg" alt="" width={28} height={28} />
-          <span className="font-brand text-xl font-semibold uppercase tracking-[0.15em]">
-            Admin
-          </span>
-        </div>
-        <nav className="flex-1 space-y-1 text-sm">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              className="block rounded px-3 py-2 hover:bg-background"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
-        <p className="mb-3 truncate text-xs text-muted">{user.email}</p>
-        <form action={adminLogout}>
-          <button
-            type="submit"
-            className="w-full border border-line px-3 py-2 text-sm hover:bg-background"
+    <div>
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <p className="mt-2 mb-8 text-sm text-muted">
+        Sales, orders ar stock-er report order system banar por ekhane
+        ashbe.
+      </p>
+
+      <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
+        {cards.map((c) => (
+          <Link
+            key={c.label}
+            href={c.href}
+            className="border border-line bg-white p-5 hover:border-foreground"
           >
-            Log out
-          </button>
-        </form>
-      </aside>
-
-      <main className="flex-1 p-8">{children}</main>
+            <p className="text-3xl font-semibold">{c.value}</p>
+            <p className="mt-1 text-sm text-muted">{c.label}</p>
+          </Link>
+        ))}
+      </div>
     </div>
-  );
-}
-
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <Suspense
-      fallback={<div className="p-10 text-sm text-muted">Loading...</div>}
-    >
-      <AdminShell>{children}</AdminShell>
-    </Suspense>
   );
 }
