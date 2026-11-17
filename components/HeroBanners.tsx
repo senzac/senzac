@@ -1,7 +1,10 @@
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import HeroSlider, { type Slide } from "./HeroSlider";
 
 export default async function HeroBanners() {
+  await connection();
+
   const supabase = await createClient();
 
   const { data: banners } = await supabase

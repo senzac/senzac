@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import ProductCard, { type CardProduct } from "./ProductCard";
 
@@ -7,6 +8,8 @@ type Props = {
 };
 
 export default async function ProductSection({ title, mode }: Props) {
+  await connection();
+
   const supabase = await createClient();
 
   let query = supabase

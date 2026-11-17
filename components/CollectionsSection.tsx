@@ -1,7 +1,10 @@
+import { connection } from "next/server";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function CollectionsSection() {
+  await connection();
+
   const supabase = await createClient();
 
   const { data } = await supabase
