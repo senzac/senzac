@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import WishlistButton from "@/components/WishlistButton";
 
 export type CardProduct = {
   id: string;
@@ -14,7 +15,7 @@ export type CardProduct = {
 };
 
 function taka(n: number) {
-  return `৳${Number(n).toLocaleString("en-US")}`;
+  return "\u09F3" + Number(n).toLocaleString("en-US");
 }
 
 export default function ProductCard({ product }: { product: CardProduct }) {
@@ -27,7 +28,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
     product.discount_price !== null && product.discount_price < product.price;
 
   return (
-    <div className="text-center">
+    <div className="relative text-center">
       <Link
         href={`/products/${product.slug}`}
         className="block bg-background"
@@ -41,7 +42,7 @@ export default function ProductCard({ product }: { product: CardProduct }) {
           if (e.pointerType === "mouse") setShowFront(false);
         }}
         onClick={(e) => {
-          // Mobile: tap = image switch, page open hobe name/price e tap korle
+          // Mobile: tap = image switch, naam/price e tap korle page khulbe
           if (isTouch.current) {
             e.preventDefault();
             setShowFront((v) => !v);
@@ -75,6 +76,11 @@ export default function ProductCard({ product }: { product: CardProduct }) {
           )}
         </div>
       </Link>
+
+      <WishlistButton
+        productId={product.id}
+        className="absolute right-2 top-2 z-10"
+      />
 
       <Link href={`/products/${product.slug}`} className="mt-3 block">
         <h3 className="text-sm font-medium uppercase tracking-wide">

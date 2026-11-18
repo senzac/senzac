@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-store";
+import WishlistButton from "@/components/WishlistButton";
 
 export type ViewVariant = {
   id: string;
@@ -387,14 +388,7 @@ export default function ProductView({
               className="w-full border border-foreground py-3 text-sm uppercase tracking-wider disabled:opacity-40"
             >
               Buy Now
-            </button>
-            <button
-              type="button"
-              disabled
-              className="w-full border border-line py-3 text-sm uppercase tracking-wider opacity-40"
-            >
-              Add to Wishlist
-            </button>
+                        <WishlistButton productId={product.id} variant="full" />
 
             {added && (
               <p className="text-sm">
