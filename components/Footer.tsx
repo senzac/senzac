@@ -4,6 +4,7 @@ import Image from "next/image";
 const infoLinks = [
   { href: "/about", label: "About SENZAC" },
   { href: "/contact", label: "Contact" },
+  { href: "/track-order", label: "Track Order" },
 ];
 
 const policyLinks = [

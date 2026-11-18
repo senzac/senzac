@@ -24,12 +24,22 @@ async function SuccessContent({ searchParams }: { searchParams: SP }) {
         both to track your order. If you paid by bKash or Nagad, we will
         confirm your order after verifying the payment.
       </p>
-      <Link
-        href="/shop"
-        className="inline-block bg-foreground px-8 py-3 text-sm uppercase tracking-wider text-background"
-      >
-        Continue shopping
-      </Link>
+      <div className="flex flex-wrap justify-center gap-3">
+        {order && (
+          <Link
+            href={`/track-order?o=${order}`}
+            className="inline-block bg-foreground px-8 py-3 text-sm uppercase tracking-wider text-background"
+          >
+            Track order
+          </Link>
+        )}
+        <Link
+          href="/shop"
+          className="inline-block border border-foreground px-8 py-3 text-sm uppercase tracking-wider"
+        >
+          Continue shopping
+        </Link>
+      </div>
     </div>
   );
 }
