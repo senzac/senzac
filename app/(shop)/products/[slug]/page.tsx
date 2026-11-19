@@ -6,6 +6,9 @@ import ProductView from "@/components/ProductView";
 import NotifyMe from "@/components/NotifyMe";
 import ProductCard, { type CardProduct } from "@/components/ProductCard";
 
+const CARD_FIELDS =
+  "id, name, slug, price, discount_price, front_image_url, back_image_url";
+
 async function ProductContent({
   params,
 }: {
@@ -44,18 +47,43 @@ async function ProductContent({
     .or(`product_id.eq.${product.id},product_id.is.null`)
     .order("quantity", { ascending: true });
 
-  const { data: related } = await supabase
-    .from("products")
-    .select(
-      "id, name, slug, price, discount_price, front_image_url, back_image_url"
-    )
-    .eq("is_active", true)
-    .eq("is_archived", false)
-    .neq("id", product.id)
-    .order("created_at", { ascending: false })
-    .limit(4);
+  // Admin-er choose kora related product
+  let relatedProducts: CardProduct[] = [];
 
-  const relatedProducts = (related ?? []) as CardProduct[];
+  const { data: relRows } = await supabase
+    .from("related_products")
+    .select("related_id, sort_order")
+    .eq("product_id", product.id)
+    .order("sort_order", { ascending: true })
+    .limit(8);
+
+  if (relRows && relRows.length > 0) {
+    const ids = relRows.map((r) => r.related_id as string);
+    const { data } = await supabase
+      .from("products")
+      .select(CARD_FIELDS)
+      .in("id", ids)
+      .eq("is_active", true)
+      .eq("is_archived", false);
+
+    const map = new Map((data ?? []).map((p) => [p.id as string, p]));
+    relatedProducts = ids
+      .map((id) => map.get(id))
+      .filter((p): p is NonNullable<typeof p> => !!p) as CardProduct[];
+  }
+
+  // Admin kichu na dile latest 4-ta
+  if (relatedProducts.length === 0) {
+    const { data: latest } = await supabase
+      .from("products")
+      .select(CARD_FIELDS)
+      .eq("is_active", true)
+      .eq("is_archived", false)
+      .neq("id", product.id)
+      .order("created_at", { ascending: false })
+      .limit(4);
+    relatedProducts = (latest ?? []) as CardProduct[];
+  }
 
   const soldOut = (variants ?? [])
     .filter((v) => Number(v.stock) <= 0)

@@ -14,10 +14,20 @@ const saira = Saira_Extra_Condensed({
 });
 
 export const metadata: Metadata = {
-  title: "SENZAC",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
+  title: {
+    default: "SENZAC",
+    template: "%s | SENZAC",
+  },
   description: "SENZAC - Premium streetwear T-shirts from Bangladesh",
   icons: {
     icon: "/logo/icon-white-on-black.svg",
+  },
+  openGraph: {
+    siteName: "SENZAC",
+    type: "website",
   },
 };
 
