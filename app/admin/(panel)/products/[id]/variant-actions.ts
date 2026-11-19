@@ -1,7 +1,9 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
+import { notifyBackInStock } from "@/lib/stock-notify";
 
 export type VariantResult = { error?: string; ok?: boolean };
 
@@ -67,6 +69,13 @@ export async function updateVariant(
     .eq("product_id", productId);
 
   if (error) return { error: "Save hoy ni: " + error.message };
+
+  // Stock thakle, "Notify me" dewa customer-der email jabe
+  if (stock > 0 && isActive) {
+    after(async () => {
+      await notifyBackInStock([variantId]);
+    });
+  }
 
   revalidatePath(`/admin/products/${productId}`);
   return { ok: true };

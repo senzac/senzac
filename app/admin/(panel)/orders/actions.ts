@@ -1,9 +1,14 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/admin";
+import { notifyOrderStatus } from "@/lib/order-emails";
+import { notifyRestockForOrder } from "@/lib/stock-notify";
 
 export type OrderResult = { error?: string; ok?: boolean };
+
+type Kind = "payment_approved" | "payment_rejected" | "status";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -22,7 +27,8 @@ async function run(
   orderId: string,
   status: string,
   note: string,
-  paymentStatus: string | null
+  paymentStatus: string | null,
+  kind: Kind
 ): Promise<OrderResult> {
   if (!UUID.test(orderId)) return { error: "Order ID thik na." };
   const cleanNote = note.trim().slice(0, 300);
@@ -42,6 +48,14 @@ async function run(
     return { error: "Update hoy ni: " + error.message };
   }
 
+  // Customer-ke email, ar stock ferot ashle "back in stock" email
+  after(async () => {
+    await notifyOrderStatus(orderId, kind, cleanNote);
+    if (status === "cancelled" || status === "payment_rejected") {
+      await notifyRestockForOrder(orderId);
+    }
+  });
+
   revalidatePath("/admin/orders");
   revalidatePath(`/admin/orders/${orderId}`);
   return { ok: true };
@@ -53,11 +67,17 @@ export async function updateOrderStatus(
   note: string
 ): Promise<OrderResult> {
   if (!STATUSES.includes(status)) return { error: "Status thik na." };
-  return run(orderId, status, note, null);
+  return run(orderId, status, note, null, "status");
 }
 
 export async function approvePayment(orderId: string): Promise<OrderResult> {
-  return run(orderId, "confirmed", "Payment verified by admin.", "paid");
+  return run(
+    orderId,
+    "confirmed",
+    "Payment verified by admin.",
+    "paid",
+    "payment_approved"
+  );
 }
 
 export async function rejectPayment(
@@ -68,6 +88,7 @@ export async function rejectPayment(
     orderId,
     "payment_rejected",
     note || "Payment could not be verified.",
-    "rejected"
+    "rejected",
+    "payment_rejected"
   );
 }

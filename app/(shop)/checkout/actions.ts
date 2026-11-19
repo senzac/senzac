@@ -1,10 +1,12 @@
 "use server";
 
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calculateCart } from "@/lib/cart-pricing";
 import { DISTRICTS, zoneFor } from "@/lib/bd-locations";
 import { parsePaymentSettings } from "@/lib/payment-settings";
+import { sendOrderConfirmation } from "@/lib/order-emails";
 import type { CartInputItem, PricedCart } from "@/lib/cart-types";
 
 const UUID =
@@ -218,6 +220,36 @@ export async function placeOrder(
   const row = Array.isArray(data) ? data[0] : data;
   const orderNumber = row?.out_order_number as string | undefined;
   if (!orderNumber) return fail("Could not place your order. Please try again.");
+
+  // Email pathano (response-er por, customer-ke wait korte hobe na)
+  if (email) {
+    const emailData = {
+      orderNumber,
+      name,
+      paymentMethod: method,
+      transactionId,
+      items: cart.lines
+        .filter((l) => l.available)
+        .map((l) => ({
+          name: l.name,
+          size: l.size,
+          color: l.color,
+          quantity: l.quantity,
+          unitPrice: l.unitPrice,
+        })),
+      subtotal: cart.subtotal,
+      bundleDiscount: cart.bundleDiscount,
+      couponDiscount: cart.couponDiscount,
+      deliveryCharge: cart.deliveryCharge,
+      total: cart.total,
+      address,
+      area,
+      district,
+    };
+    after(async () => {
+      await sendOrderConfirmation(email, emailData);
+    });
+  }
 
   return { ok: true, orderNumber };
 }

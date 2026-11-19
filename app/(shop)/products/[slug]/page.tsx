@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import ProductView from "@/components/ProductView";
+import NotifyMe from "@/components/NotifyMe";
 import ProductCard, { type CardProduct } from "@/components/ProductCard";
 
 async function ProductContent({
@@ -56,6 +57,13 @@ async function ProductContent({
 
   const relatedProducts = (related ?? []) as CardProduct[];
 
+  const soldOut = (variants ?? [])
+    .filter((v) => Number(v.stock) <= 0)
+    .map((v) => ({
+      id: v.id as string,
+      label: `${v.color} / ${v.size}`,
+    }));
+
   return (
     <>
       <ProductView
@@ -63,6 +71,12 @@ async function ProductContent({
         variants={variants ?? []}
         bundles={bundles ?? []}
       />
+
+      {soldOut.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-10 md:px-8">
+          <NotifyMe variants={soldOut} />
+        </section>
+      )}
 
       {relatedProducts.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 pb-12 md:px-8">

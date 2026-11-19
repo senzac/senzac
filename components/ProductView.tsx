@@ -388,7 +388,8 @@ export default function ProductView({
               className="w-full border border-foreground py-3 text-sm uppercase tracking-wider disabled:opacity-40"
             >
               Buy Now
-                        <WishlistButton productId={product.id} variant="full" />
+            </button>
+            <WishlistButton productId={product.id} variant="full" />
 
             {added && (
               <p className="text-sm">
