@@ -25,7 +25,9 @@ export default function Home() {
         <CollectionsSection />
       </Suspense>
 
-      <BrandStory />
+      <Suspense fallback={<div className="h-48" />}>
+        <BrandStory />
+      </Suspense>
     </main>
   );
 }

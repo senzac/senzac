@@ -16,12 +16,16 @@ const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/inventory", label: "Inventory" },
   { href: "/admin/collections", label: "Collections" },
+  { href: "/admin/banners", label: "Banners" },
   { href: "/admin/size-charts", label: "Size Charts" },
   { href: "/admin/bundles", label: "Bundles" },
   { href: "/admin/coupons", label: "Coupons" },
+  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/shipping", label: "Shipping" },
   { href: "/admin/payment", label: "Payment" },
+  { href: "/admin/settings", label: "Settings" },
 ];
 
 async function AdminShell({ children }: { children: React.ReactNode }) {

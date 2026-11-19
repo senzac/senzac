@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
+import { getSiteSettings } from "@/lib/site-data";
 
 const infoLinks = [
   { href: "/about", label: "About SENZAC" },
@@ -14,12 +16,17 @@ const policyLinks = [
   { href: "/policies/terms", label: "Terms and Conditions" },
 ];
 
-const socialLinks = [
-  { href: "#", label: "Instagram" },
-  { href: "#", label: "Facebook" },
-];
+export default async function Footer() {
+  await connection();
+  const s = await getSiteSettings();
 
-export default function Footer() {
+  const socials = [
+    { label: "Instagram", href: s.social.instagram },
+    { label: "Facebook", href: s.social.facebook },
+    { label: "TikTok", href: s.social.tiktok },
+    { label: "YouTube", href: s.social.youtube },
+  ].filter((x) => x.href);
+
   return (
     <footer className="mt-20 border-t border-line bg-background">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4 md:px-8">
@@ -33,6 +40,13 @@ export default function Footer() {
           <p className="mt-4 max-w-xs text-sm text-muted">
             Premium streetwear T-shirts from Bangladesh.
           </p>
+          {(s.contact.phone || s.contact.email) && (
+            <p className="mt-3 text-sm text-muted">
+              {s.contact.phone}
+              {s.contact.phone && s.contact.email && <br />}
+              {s.contact.email}
+            </p>
+          )}
         </div>
 
         <div>
@@ -65,20 +79,27 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
-          <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest">
-            Follow Us
-          </h3>
-          <ul className="space-y-2 text-sm text-muted">
-            {socialLinks.map((l) => (
-              <li key={l.label}>
-                <a href={l.href} className="hover:text-foreground">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {socials.length > 0 && (
+          <div>
+            <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest">
+              Follow Us
+            </h3>
+            <ul className="space-y-2 text-sm text-muted">
+              {socials.map((l) => (
+                <li key={l.label}>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-foreground"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       <div className="border-t border-line py-5 text-center text-xs text-muted">

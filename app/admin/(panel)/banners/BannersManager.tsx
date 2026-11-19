@@ -1,0 +1,321 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import {
+  createBanner,
+  updateBanner,
+  moveBanner,
+  deleteBanner,
+} from "./actions";
+
+export type BannerItem = {
+  id: string;
+  image_url: string;
+  link_type: "none" | "collection" | "product";
+  link_id: string | null;
+  is_active: boolean;
+};
+
+type Option = { id: string; name: string };
+
+const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE = 5 * 1024 * 1024;
+
+async function uploadImage(file: File): Promise<string> {
+  if (!ALLOWED.includes(file.type)) {
+    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+  }
+  if (file.size > MAX_SIZE) throw new Error("Image 5MB-er choto hote hobe.");
+
+  const ext =
+    file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const path = `banners/${crypto.randomUUID()}.${ext}`;
+
+  const supabase = createClient();
+  const { error } = await supabase.storage
+    .from("banner-images")
+    .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
+  if (error) throw new Error("Image upload hoy ni: " + error.message);
+
+  return supabase.storage.from("banner-images").getPublicUrl(path).data.publicUrl;
+}
+
+const inputClass =
+  "w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-foreground";
+
+function BannerForm({
+  initial,
+  collections,
+  products,
+  onDone,
+  onCancel,
+}: {
+  initial: BannerItem | null;
+  collections: Option[];
+  products: Option[];
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  const [linkType, setLinkType] = useState<string>(initial?.link_type ?? "none");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const options =
+    linkType === "collection" ? collections : linkType === "product" ? products : [];
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setBusy(true);
+    setError(null);
+
+    try {
+      const fd = new FormData(form);
+      const file = fd.get("image") as File;
+      fd.delete("image");
+
+      if (file?.size) fd.set("image_url", await uploadImage(file));
+      else if (!initial) throw new Error("Banner image dao.");
+
+      const res = initial
+        ? await updateBanner(initial.id, fd)
+        : await createBanner(fd);
+      if (res.error) throw new Error(res.error);
+
+      form.reset();
+      setLinkType("none");
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      className="mb-10 max-w-xl space-y-4 border border-line bg-white p-5"
+    >
+      <h2 className="text-lg font-semibold">
+        {initial ? "Edit banner" : "New banner"}
+      </h2>
+
+      <div>
+        <label className="mb-1 block text-sm">
+          Banner image {initial ? "(bodlate chaile notun dao)" : "*"}
+        </label>
+        {initial && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={initial.image_url}
+            alt=""
+            className="mb-2 h-24 w-full max-w-xs object-cover"
+          />
+        )}
+        <input
+          name="image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="text-sm"
+        />
+        <p className="mt-1 text-xs text-muted">
+          Size: 1920 x 840 px (wide) bhalo. Text image-er bhitore na dewai bhalo.
+        </p>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm">Click korle kothay jabe</label>
+        <select
+          name="link_type"
+          value={linkType}
+          onChange={(e) => setLinkType(e.target.value)}
+          className={inputClass}
+        >
+          <option value="none">Kothao na</option>
+          <option value="collection">Ekta collection-e</option>
+          <option value="product">Ekta product-e</option>
+        </select>
+      </div>
+
+      {linkType !== "none" && (
+        <div>
+          <select
+            name="link_id"
+            required
+            defaultValue={initial?.link_id ?? ""}
+            className={inputClass}
+          >
+            <option value="">Select koro</option>
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          name="is_active"
+          type="checkbox"
+          defaultChecked={initial ? initial.is_active : true}
+        />
+        Active (homepage-e dekhabe)
+      </label>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="bg-foreground px-6 py-2.5 text-sm uppercase tracking-wider text-background disabled:opacity-60"
+        >
+          {busy ? "Saving..." : initial ? "Save changes" : "Add banner"}
+        </button>
+        {initial && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="border border-line px-6 py-2.5 text-sm uppercase tracking-wider"
+          >
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export default function BannersManager({
+  banners,
+  collections,
+  products,
+}: {
+  banners: BannerItem[];
+  collections: Option[];
+  products: Option[];
+}) {
+  const router = useRouter();
+  const [editing, setEditing] = useState<BannerItem | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  function linkLabel(b: BannerItem) {
+    if (b.link_type === "collection") {
+      return `Collection: ${collections.find((c) => c.id === b.link_id)?.name ?? "?"}`;
+    }
+    if (b.link_type === "product") {
+      return `Product: ${products.find((p) => p.id === b.link_id)?.name ?? "?"}`;
+    }
+    return "Kono link nei";
+  }
+
+  async function move(id: string, dir: "up" | "down") {
+    setBusy(true);
+    setError(null);
+    const res = await moveBanner(id, dir);
+    if (res.error) setError(res.error);
+    router.refresh();
+    setBusy(false);
+  }
+
+  async function remove(b: BannerItem) {
+    if (!window.confirm("Ei banner delete korben?")) return;
+    setBusy(true);
+    setError(null);
+    const res = await deleteBanner(b.id);
+    if (res.error) setError(res.error);
+    if (editing?.id === b.id) setEditing(null);
+    router.refresh();
+    setBusy(false);
+  }
+
+  return (
+    <div>
+      <BannerForm
+        key={editing?.id ?? "new"}
+        initial={editing}
+        collections={collections}
+        products={products}
+        onDone={() => {
+          setEditing(null);
+          router.refresh();
+        }}
+        onCancel={() => setEditing(null)}
+      />
+
+      {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
+
+      {banners.length === 0 ? (
+        <p className="text-sm text-muted">Ekhono kono banner nei.</p>
+      ) : (
+        <ul className="max-w-3xl divide-y divide-line border border-line bg-white">
+          {banners.map((b, i) => (
+            <li key={b.id} className="flex flex-wrap items-center gap-4 p-3">
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => move(b.id, "up")}
+                  disabled={busy || i === 0}
+                  aria-label="Move up"
+                  className="border border-line px-2 py-1 disabled:opacity-30"
+                >
+                  &uarr;
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(b.id, "down")}
+                  disabled={busy || i === banners.length - 1}
+                  aria-label="Move down"
+                  className="border border-line px-2 py-1 disabled:opacity-30"
+                >
+                  &darr;
+                </button>
+              </div>
+
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={b.image_url}
+                alt=""
+                className="h-20 w-44 object-cover"
+              />
+
+              <div className="flex-1 text-sm">
+                <p>{linkLabel(b)}</p>
+                <p className="text-xs text-muted">
+                  {b.is_active ? "Active" : "Hidden"}
+                </p>
+              </div>
+
+              <div className="space-x-3 text-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(b);
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="underline"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => remove(b)}
+                  disabled={busy}
+                  className="text-red-600 underline disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
