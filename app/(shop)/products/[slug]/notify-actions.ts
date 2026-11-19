@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { allow, clientIp } from "@/lib/rate-limit";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -15,6 +16,10 @@ export async function subscribeBackInStock(
   if (!UUID.test(String(variantId))) return { error: "Invalid item." };
   if (!EMAIL.test(email) || email.length > 120) {
     return { error: "Please enter a valid email address." };
+  }
+
+  if (!(await allow("notify", await clientIp(), 10, 3600))) {
+    return { error: "Too many requests. Please try again later." };
   }
 
   const admin = createAdminClient();

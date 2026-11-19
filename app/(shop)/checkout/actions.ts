@@ -7,6 +7,7 @@ import { calculateCart } from "@/lib/cart-pricing";
 import { DISTRICTS, zoneFor } from "@/lib/bd-locations";
 import { parsePaymentSettings } from "@/lib/payment-settings";
 import { sendOrderConfirmation } from "@/lib/order-emails";
+import { allow, clientIp, couponGate, recordHit } from "@/lib/rate-limit";
 import type { CartInputItem, PricedCart } from "@/lib/cart-types";
 
 const UUID =
@@ -21,11 +22,20 @@ export async function priceCheckout(input: {
   area: string;
 }): Promise<CheckoutPriced> {
   const zone = zoneFor(input.district, input.area);
+  const gate = await couponGate(input.couponCode);
+
   const cart = await calculateCart({
     items: input.items,
-    couponCode: input.couponCode,
+    couponCode: gate.code,
     zoneCode: zone ?? undefined,
   });
+
+  if (gate.code && cart.couponError) {
+    await recordHit("coupon_fail", gate.ip);
+  }
+  if (gate.blocked) {
+    cart.couponError = "Too many attempts. Please try again in a few minutes.";
+  }
   return { ...cart, zoneCode: zone };
 }
 
@@ -89,6 +99,11 @@ export async function placeOrder(
 
   const zone = zoneFor(district, area);
   if (!zone) return fail("Please select a valid area.");
+
+  // Ekoi network theke ghonta-y max 8 order try
+  if (!(await allow("order", await clientIp(), 8, 3600))) {
+    return fail("Too many orders from your network. Please try again later.");
+  }
 
   // Payment method enabled kina
   const supabase = await createClient();
