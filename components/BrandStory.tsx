@@ -1,27 +1,30 @@
 import Image from "next/image";
 import { connection } from "next/server";
 import { getSiteSettings } from "@/lib/site-data";
+import Reveal from "@/components/Reveal";
 
 export default async function BrandStory() {
   await connection();
   const s = await getSiteSettings();
 
   return (
-    <section className="border-t border-line">
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center md:px-8">
-        <Image
-          src="/logo/icon-black.svg"
-          alt=""
-          width={56}
-          height={56}
-          className="mx-auto"
-        />
-        <h2 className="mt-6 font-brand text-3xl font-semibold uppercase tracking-[0.15em]">
-          {s.brand.title}
-        </h2>
-        <p className="mt-5 whitespace-pre-line text-sm leading-7 text-muted md:text-base">
-          {s.brand.text}
-        </p>
+    <section className="bg-foreground text-background">
+      <div className="mx-auto max-w-4xl px-4 py-16 text-center md:px-8 md:py-28">
+        <Reveal>
+          <Image
+            src="/logo/icon-white.svg"
+            alt=""
+            width={64}
+            height={64}
+            className="mx-auto"
+          />
+          <h2 className="mt-8 font-brand text-4xl font-semibold uppercase leading-none tracking-[0.1em] md:text-7xl">
+            {s.brand.title}
+          </h2>
+          <p className="mx-auto mt-8 max-w-2xl whitespace-pre-line text-sm leading-7 opacity-75 md:text-base md:leading-8">
+            {s.brand.text}
+          </p>
+        </Reveal>
       </div>
     </section>
   );

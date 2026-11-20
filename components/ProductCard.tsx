@@ -26,9 +26,15 @@ export default function ProductCard({ product }: { product: CardProduct }) {
   const front = product.front_image_url ?? product.back_image_url;
   const hasDiscount =
     product.discount_price !== null && product.discount_price < product.price;
+  const percent = hasDiscount
+    ? Math.round(
+        ((product.price - (product.discount_price as number)) / product.price) *
+          100
+      )
+    : 0;
 
   return (
-    <div className="relative text-center">
+    <div className="group relative text-center">
       <Link
         href={`/products/${product.slug}`}
         className="block bg-background"
@@ -74,6 +80,12 @@ export default function ProductCard({ product }: { product: CardProduct }) {
               No image
             </div>
           )}
+
+          {percent > 0 && (
+            <span className="absolute left-0 top-3 bg-foreground px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.15em] text-background">
+              -{percent}%
+            </span>
+          )}
         </div>
       </Link>
 
@@ -82,20 +94,22 @@ export default function ProductCard({ product }: { product: CardProduct }) {
         className="absolute right-1.5 top-1.5 z-10 md:right-2 md:top-2"
       />
 
-      <Link href={`/products/${product.slug}`} className="mt-2 block md:mt-3">
-        <h3 className="px-1 text-xs font-medium uppercase leading-snug tracking-wide md:text-sm">
-          {product.name}
+      <Link href={`/products/${product.slug}`} className="mt-3 block md:mt-4">
+        <h3 className="px-1 text-xs font-medium uppercase leading-snug tracking-[0.08em] md:text-[13px]">
+          <span className="link-underline">{product.name}</span>
         </h3>
-        <p className="mt-1 text-xs md:text-sm">
+        <p className="mt-1.5 text-xs md:text-sm">
           {hasDiscount ? (
             <>
-              <span className="mr-1.5 text-muted line-through md:mr-2">
+              <span className="mr-2 text-muted line-through">
                 {taka(product.price)}
               </span>
-              <span>{taka(product.discount_price as number)}</span>
+              <span className="font-medium">
+                {taka(product.discount_price as number)}
+              </span>
             </>
           ) : (
-            <span>{taka(product.price)}</span>
+            <span className="font-medium">{taka(product.price)}</span>
           )}
         </p>
       </Link>

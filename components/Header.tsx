@@ -49,12 +49,12 @@ const navLinks = [
 export default function Header() {
   return (
     <header className="border-b border-line bg-background">
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 py-3 md:px-8 md:py-4">
-        {/* Left: menu */}
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 py-3 md:px-8 md:py-5">
+        {/* Left */}
         <div>
-          <nav className="hidden items-center gap-7 text-sm uppercase tracking-wider md:flex">
+          <nav className="hidden items-center gap-8 text-[13px] uppercase tracking-[0.18em] md:flex">
             {navLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:opacity-60">
+              <Link key={link.href} href={link.href} className="link-underline">
                 {link.label}
               </Link>
             ))}
@@ -65,7 +65,7 @@ export default function Header() {
         {/* Center: logo */}
         <Link
           href="/"
-          className="flex items-center gap-1.5 md:gap-2"
+          className="flex items-center gap-1.5 transition-opacity hover:opacity-70 md:gap-2"
           aria-label="SENZAC home"
         >
           <Image
@@ -76,27 +76,31 @@ export default function Header() {
             priority
             className="h-7 w-7 md:h-[34px] md:w-[34px]"
           />
-          <span className="font-brand text-2xl font-semibold uppercase tracking-[0.12em] md:text-3xl md:tracking-[0.18em]">
+          <span className="font-brand text-2xl font-semibold uppercase tracking-[0.12em] md:text-3xl md:tracking-[0.2em]">
             SENZAC
           </span>
         </Link>
 
-        {/* Right: icons */}
+        {/* Right */}
         <div className="flex items-center justify-end gap-3 md:gap-5">
-          <Link href="/search" aria-label="Search" className="hover:opacity-60">
+          <Link
+            href="/search"
+            aria-label="Search"
+            className="transition-opacity hover:opacity-60"
+          >
             <SearchIcon />
           </Link>
           <Link
             href="/account"
             aria-label="Account"
-            className="hidden hover:opacity-60 md:block"
+            className="hidden transition-opacity hover:opacity-60 md:block"
           >
             <UserIcon />
           </Link>
           <Link
             href="/wishlist"
             aria-label="Wishlist"
-            className="hidden hover:opacity-60 md:block"
+            className="hidden transition-opacity hover:opacity-60 md:block"
           >
             <HeartIcon />
           </Link>

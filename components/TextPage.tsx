@@ -11,8 +11,8 @@ export default function TextPage({
     .filter(Boolean);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="mb-8 text-center font-brand text-4xl font-semibold uppercase tracking-[0.15em]">
+    <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+      <h1 className="mb-8 text-center font-brand text-3xl font-semibold uppercase tracking-[0.15em] md:text-4xl">
         {title}
       </h1>
       {paragraphs.length === 0 ? (

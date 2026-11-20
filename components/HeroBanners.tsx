@@ -1,6 +1,36 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import HeroSlider, { type Slide } from "./HeroSlider";
+
+function FallbackHero() {
+  return (
+    <section className="flex aspect-[4/3] w-full items-center justify-center bg-foreground text-background md:aspect-[16/7]">
+      <div className="px-4 text-center">
+        <p className="mb-3 text-[11px] uppercase tracking-[0.35em] opacity-70">
+          Premium Streetwear
+        </p>
+        <h1 className="font-brand text-6xl font-semibold uppercase tracking-[0.16em] md:text-9xl">
+          SENZAC
+        </h1>
+        <div className="mt-8 flex justify-center gap-3">
+          <Link
+            href="/shop"
+            className="bg-background px-8 py-3 text-xs uppercase tracking-[0.2em] text-foreground transition-opacity hover:opacity-80"
+          >
+            Shop all
+          </Link>
+          <Link
+            href="/collections"
+            className="border border-background px-8 py-3 text-xs uppercase tracking-[0.2em] transition-colors hover:bg-background hover:text-foreground"
+          >
+            Collections
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default async function HeroBanners() {
   await connection();
@@ -13,13 +43,7 @@ export default async function HeroBanners() {
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
-  if (!banners || banners.length === 0) {
-    return (
-      <div className="flex aspect-[4/3] w-full items-center justify-center bg-line text-sm text-muted md:aspect-[16/7]">
-        No banners yet. Add banners from the Admin Dashboard.
-      </div>
-    );
-  }
+  if (!banners || banners.length === 0) return <FallbackHero />;
 
   const collectionIds = banners
     .filter((b) => b.link_type === "collection" && b.link_id)

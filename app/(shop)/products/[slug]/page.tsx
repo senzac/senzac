@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import ProductView from "@/components/ProductView";
 import NotifyMe from "@/components/NotifyMe";
 import ProductCard, { type CardProduct } from "@/components/ProductCard";
+import SectionHeading from "@/components/SectionHeading";
 
 const CARD_FIELDS =
   "id, name, slug, price, discount_price, front_image_url, back_image_url";
@@ -107,13 +108,16 @@ async function ProductContent({
       )}
 
       {relatedProducts.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-12 md:px-8">
-          <h2 className="mb-8 text-center font-brand text-3xl font-semibold uppercase tracking-[0.15em]">
-            Related Products
-          </h2>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
+        <section className="mx-auto max-w-7xl px-4 pb-16 pt-6 md:px-8">
+          <SectionHeading eyebrow="Related" title="You may also like" />
+          <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-5 md:overflow-visible md:px-0">
             {relatedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <div
+                key={p.id}
+                className="w-[46%] shrink-0 snap-start md:w-auto"
+              >
+                <ProductCard product={p} />
+              </div>
             ))}
           </div>
         </section>
@@ -128,7 +132,7 @@ export default function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <Suspense fallback={<div className="h-96" />}>
+    <Suspense fallback={<div className="skeleton mx-auto my-10 h-[70vh] max-w-7xl" />}>
       <ProductContent params={params} />
     </Suspense>
   );

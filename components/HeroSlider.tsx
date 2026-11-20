@@ -11,7 +11,8 @@ export type Slide = {
 
 export default function HeroSlider({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const touchX = useRef<number | null>(null);
   const count = slides.length;
 
@@ -22,20 +23,18 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
   );
 
   useEffect(() => {
-    if (count < 2 || paused) return;
-    const timer = setInterval(next, 5000);
+    if (count < 2 || !playing || hover) return;
+    const timer = setInterval(next, 6000);
     return () => clearInterval(timer);
-  }, [count, paused, next]);
+  }, [count, playing, hover, next, index]);
 
   function onTouchStart(e: React.TouchEvent) {
     touchX.current = e.touches[0].clientX;
-    setPaused(true);
   }
 
   function onTouchEnd(e: React.TouchEvent) {
     const start = touchX.current;
     touchX.current = null;
-    setPaused(false);
     if (start === null || count < 2) return;
     const dx = e.changedTouches[0].clientX - start;
     if (Math.abs(dx) > 40) {
@@ -46,35 +45,45 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
 
   return (
     <section
-      className="relative w-full overflow-hidden"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      className="relative aspect-[4/3] w-full overflow-hidden bg-foreground md:aspect-[16/7]"
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       aria-label="Featured banners"
     >
-      <div
-        className="flex transition-transform duration-700 ease-in-out"
-        style={{ transform: `translateX(-${index * 100}%)` }}
-      >
-        {slides.map((slide, i) => {
-          // eslint-disable-next-line @next/next/no-img-element
-          const img = (
+      {slides.map((slide, i) => {
+        const active = i === index;
+        return (
+          <div
+            key={slide.id}
+            aria-hidden={!active}
+            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+              active ? "z-10 opacity-100" : "z-0 opacity-0"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={slide.imageUrl}
               alt="SENZAC banner"
-              className="aspect-[4/3] w-full object-cover md:aspect-[16/7]"
+              className={`h-full w-full object-cover ease-out ${
+                active
+                  ? "scale-[1.07] duration-[9000ms] transition-transform"
+                  : "scale-100 duration-1000 transition-transform"
+              }`}
               loading={i === 0 ? "eager" : "lazy"}
               draggable={false}
             />
-          );
-          return (
-            <div key={slide.id} className="w-full shrink-0">
-              {slide.href ? <Link href={slide.href}>{img}</Link> : img}
-            </div>
-          );
-        })}
-      </div>
+            {slide.href && active && (
+              <Link
+                href={slide.href}
+                className="absolute inset-0"
+                aria-label="Open banner link"
+              />
+            )}
+          </div>
+        );
+      })}
 
       {count > 1 && (
         <>
@@ -82,9 +91,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={prev}
             aria-label="Previous banner"
-            className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:left-6 md:flex"
+            className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M15 5l-7 7 7 7" />
             </svg>
           </button>
@@ -92,25 +101,48 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={next}
             aria-label="Next banner"
-            className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:right-6 md:flex"
+            className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M9 5l7 7-7 7" />
             </svg>
           </button>
 
-          <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2">
-            {slides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-label={`Go to banner ${i + 1}`}
-                className={`h-2 w-2 rounded-full ${
-                  i === index ? "bg-white" : "bg-white/50"
-                }`}
-              />
-            ))}
+          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 md:bottom-6">
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+              className="flex h-6 w-6 items-center justify-center text-white"
+            >
+              {playing ? (
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <rect x="2" y="1" width="3" height="10" />
+                  <rect x="7" y="1" width="3" height="10" />
+                </svg>
+              ) : (
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+                  <path d="M3 1l8 5-8 5z" />
+                </svg>
+              )}
+            </button>
+            <div className="flex gap-2">
+              {slides.map((slide, i) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`Go to banner ${i + 1}`}
+                  className="py-2"
+                >
+                  <span
+                    className={`block h-[3px] rounded-full transition-all duration-500 ${
+                      i === index ? "w-8 bg-white" : "w-4 bg-white/50"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         </>
       )}
