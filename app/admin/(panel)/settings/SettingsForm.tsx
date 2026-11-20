@@ -125,7 +125,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
           </Field>
         </div>
         <p className="text-xs text-muted">
-          Khali rakhle footer-e oi link dekhabe na.
+          Empty links are not shown in the footer.
         </p>
       </Section>
 
@@ -147,11 +147,11 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
         </Field>
       </Section>
 
-      <Section title="Pages (footer link-er page)">
+      <Section title="Pages (linked from the footer)">
         <p className="text-xs text-muted">
-          Plain text likho. Khali line diye paragraph alada koro. Khali rakhle
-          page-e &quot;coming soon&quot; dekhabe. Policy publish korar age nijer
-          business-er niyom onujayi likho.
+          Write plain text. Leave a blank line between paragraphs. Starter text is provided for each page;
+          review and edit it to match your own business rules
+          before you go live.
         </p>
         <Field label="About SENZAC">
           <textarea
@@ -196,7 +196,7 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
       </Section>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {saved && <p className="text-sm text-green-700">Save hoyeche.</p>}
+      {saved && <p className="text-sm text-green-700">Saved.</p>}
 
       <button
         type="submit"

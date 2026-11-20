@@ -13,7 +13,7 @@ export async function adminLogin(
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "Email ar password dao." };
+    return { error: "Please enter your email and password." };
   }
 
   const supabase = await createClient();
@@ -23,7 +23,7 @@ export async function adminLogin(
   });
 
   if (error || !data.user) {
-    return { error: "Email ba password thik na." };
+    return { error: "Email or password is incorrect." };
   }
 
   const { data: profile } = await supabase
@@ -34,7 +34,7 @@ export async function adminLogin(
 
   if (profile?.role !== "admin") {
     await supabase.auth.signOut();
-    return { error: "Ei account-e admin access nei." };
+    return { error: "This account does not have admin access." };
   }
 
   redirect("/admin");

@@ -16,9 +16,9 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 async function upload(file: File): Promise<string> {
   if (!ALLOWED.includes(file.type)) {
-    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+    throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
-  if (file.size > MAX_SIZE) throw new Error("Image 5MB-er choto hote hobe.");
+  if (file.size > MAX_SIZE) throw new Error("Image must be smaller than 5MB.");
 
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -28,7 +28,7 @@ async function upload(file: File): Promise<string> {
   const { error } = await supabase.storage
     .from("product-images")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-  if (error) throw new Error("Image upload hoy ni: " + error.message);
+  if (error) throw new Error("Image upload failed: " + error.message);
 
   return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
 }
@@ -58,24 +58,24 @@ function ColorRow({
 
     try {
       if (!front?.size && !back?.size) {
-        throw new Error("Kom-pokkhe ekta image dao.");
+        throw new Error("Please add at least one image.");
       }
       const frontUrl = front?.size ? await upload(front) : "";
       const backUrl = back?.size ? await upload(back) : "";
       const res = await setColorImages(productId, item.color, frontUrl, backUrl);
       if (res.error) throw new Error(res.error);
       form.reset();
-      setMessage("Save hoyeche.");
+      setMessage("Saved.");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }
   }
 
   async function clear() {
-    if (!window.confirm(`${item.color}-er alada image muchbe? Product-er main image dekhabe.`)) {
+    if (!window.confirm(`${item.color}'s custom images will be removed. The main product image will be shown instead. Continue?`)) {
       return;
     }
     setBusy(true);
@@ -163,8 +163,8 @@ export default function ColorImages({
     <section className="mt-12 max-w-3xl border-t border-line pt-8">
       <h2 className="mb-1 text-xl font-semibold">Color images</h2>
       <p className="mb-4 text-sm text-muted">
-        Protita color-er alada front/back chhobi. Customer oi color select korle
-        ei chhobi dekhabe. Na dile product-er main chhobi dekhabe.
+        Separate front/back images for each color. Customers see these when they select
+        that color. If none are set, the main product image is shown.
       </p>
       <ul className="divide-y divide-line border border-line bg-white">
         {items.map((it) => (

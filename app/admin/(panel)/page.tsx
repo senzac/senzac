@@ -176,17 +176,17 @@ export default async function AdminDashboard({
   const alerts = [
     {
       show: stats.pending_verification > 0,
-      text: `${stats.pending_verification} payment verification baki`,
+      text: `${stats.pending_verification} payments waiting for verification`,
       href: "/admin/orders?status=payment_verification",
     },
     {
       show: stats.new_orders > 0,
-      text: `${stats.new_orders} notun order (COD) confirm korte baki`,
+      text: `${stats.new_orders} new orders (COD) waiting for confirmation`,
       href: "/admin/orders?status=order_placed",
     },
     {
       show: stats.low_stock > 0,
-      text: `${stats.low_stock} variant-er stock kom (5 ba kom)`,
+      text: `${stats.low_stock} variants with low stock (5 or fewer)`,
       href: "#low-stock",
     },
   ].filter((a) => a.show);
@@ -196,8 +196,8 @@ export default async function AdminDashboard({
       <div>
         <h1 className="text-2xl font-semibold">Dashboard</h1>
         <p className="mt-1 text-sm text-muted">
-          Sales hishab: cancelled, rejected ar returned order bad diye.
-          Shob somoy Bangladesh time.
+          Sales exclude cancelled, rejected and returned orders.
+          All times are Bangladesh time.
         </p>
       </div>
 
@@ -243,17 +243,17 @@ export default async function AdminDashboard({
         <Card
           label="Collected (paid)"
           value={tk(stats.collected)}
-          sub="Payment verified ba COD delivered"
+          sub="Payment verified or COD delivered"
         />
         <Card
           label="Pending collection"
           value={tk(stats.pending_collection)}
-          sub="Verification baki ba COD baki"
+          sub="Awaiting verification or COD"
         />
         <Card
           label="Average order"
           value={tk(avgOrder)}
-          sub="Shob somoyer gorpora"
+          sub="All-time average"
         />
         <Card
           label="Customers"
@@ -281,7 +281,7 @@ export default async function AdminDashboard({
         </div>
 
         <p className="mb-4 text-sm text-muted">
-          Ei somoyer total: <span className="font-medium text-foreground">{tk(periodTotal)}</span>{" "}
+          Total for this period: <span className="font-medium text-foreground">{tk(periodTotal)}</span>{" "}
           ({periodOrders} order)
         </p>
 
@@ -306,7 +306,7 @@ export default async function AdminDashboard({
 
         <details className="mt-4">
           <summary className="cursor-pointer text-sm underline">
-            Table dekho
+            Show table
           </summary>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -360,7 +360,7 @@ export default async function AdminDashboard({
         {/* Payment methods */}
         <Panel title="Payment methods">
           {stats.by_method.length === 0 ? (
-            <p className="text-sm text-muted">Ekhono kono order nei.</p>
+            <p className="text-sm text-muted">No orders yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs uppercase text-muted">
@@ -386,7 +386,7 @@ export default async function AdminDashboard({
         {/* Best sellers */}
         <Panel title="Best selling products">
           {stats.top_products.length === 0 ? (
-            <p className="text-sm text-muted">Ekhono kono sale nei.</p>
+            <p className="text-sm text-muted">No sales yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs uppercase text-muted">
@@ -412,7 +412,7 @@ export default async function AdminDashboard({
         {/* Districts */}
         <Panel title="Top districts">
           {stats.top_districts.length === 0 ? (
-            <p className="text-sm text-muted">Ekhono kono order nei.</p>
+            <p className="text-sm text-muted">No orders yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs uppercase text-muted">
@@ -438,14 +438,14 @@ export default async function AdminDashboard({
         {/* Coupons */}
         <Panel title="Coupon usage">
           {stats.top_coupons.length === 0 ? (
-            <p className="text-sm text-muted">Ekhono kono coupon use hoy ni.</p>
+            <p className="text-sm text-muted">No coupons have been used yet.</p>
           ) : (
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-xs uppercase text-muted">
                 <tr>
                   <th className="p-2">Code</th>
                   <th className="p-2">Orders</th>
-                  <th className="p-2 text-right">Discount diyechi</th>
+                  <th className="p-2 text-right">Discount given</th>
                 </tr>
               </thead>
               <tbody>
@@ -463,9 +463,9 @@ export default async function AdminDashboard({
 
         {/* Low stock */}
         <div id="low-stock">
-          <Panel title="Low stock (5 ba kom)">
+          <Panel title="Low stock (5 or fewer)">
             {stats.low_stock_items.length === 0 ? (
-              <p className="text-sm text-muted">Shob stock thik ache.</p>
+              <p className="text-sm text-muted">All stock levels are fine.</p>
             ) : (
               <ul className="space-y-2 text-sm">
                 {stats.low_stock_items.map((i) => (
@@ -500,7 +500,7 @@ export default async function AdminDashboard({
       {/* Recent orders */}
       <Panel title="Recent orders">
         {recent.length === 0 ? (
-          <p className="text-sm text-muted">Ekhono kono order nei.</p>
+          <p className="text-sm text-muted">No orders yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

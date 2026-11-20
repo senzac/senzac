@@ -37,18 +37,18 @@ async function parseLink(
   const type = String(fd.get("link_type") ?? "none");
   if (type === "none") return { link_type: "none", link_id: null };
   if (type !== "collection" && type !== "product") {
-    return { error: "Link type thik na." };
+    return { error: "Invalid link type." };
   }
 
   const id = String(fd.get("link_id") ?? "");
-  if (!UUID.test(id)) return { error: "Link-er jonno ekta select koro." };
+  if (!UUID.test(id)) return { error: "Please select where the banner should link to." };
 
   const { data } = await supabase
     .from(type === "collection" ? "collections" : "products")
     .select("id")
     .eq("id", id)
     .maybeSingle();
-  if (!data) return { error: "Select kora item pawa jay ni." };
+  if (!data) return { error: "The selected item was not found." };
 
   return { link_type: type, link_id: id };
 }
@@ -62,7 +62,7 @@ export async function createBanner(fd: FormData): Promise<BannerResult> {
   const { supabase } = await requireAdmin();
 
   const image = String(fd.get("image_url") ?? "");
-  if (!image || !imageOk(image)) return { error: "Banner image dao." };
+  if (!image || !imageOk(image)) return { error: "Please add a banner image." };
 
   const link = await parseLink(supabase, fd);
   if ("error" in link) return { error: link.error };
@@ -81,7 +81,7 @@ export async function createBanner(fd: FormData): Promise<BannerResult> {
     is_active: fd.get("is_active") === "on",
     sort_order: next,
   });
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   refresh();
   return { ok: true };
@@ -91,14 +91,14 @@ export async function updateBanner(
   id: string,
   fd: FormData
 ): Promise<BannerResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const link = await parseLink(supabase, fd);
   if ("error" in link) return { error: link.error };
 
   const newImage = String(fd.get("image_url") ?? "");
-  if (newImage && !imageOk(newImage)) return { error: "Image URL thik na." };
+  if (newImage && !imageOk(newImage)) return { error: "Invalid image URL." };
 
   const { data: old } = await supabase
     .from("banners")
@@ -114,7 +114,7 @@ export async function updateBanner(
   if (newImage) update.image_url = newImage;
 
   const { error } = await supabase.from("banners").update(update).eq("id", id);
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   if (newImage && old?.image_url && old.image_url !== newImage) {
     await removeFile(supabase, old.image_url as string);
@@ -128,7 +128,7 @@ export async function moveBanner(
   id: string,
   direction: "up" | "down"
 ): Promise<BannerResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { data } = await supabase
@@ -139,7 +139,7 @@ export async function moveBanner(
 
   const ids = (data ?? []).map((r) => r.id as string);
   const i = ids.indexOf(id);
-  if (i === -1) return { error: "Banner pai ni." };
+  if (i === -1) return { error: "Banner not found." };
 
   const j = direction === "up" ? i - 1 : i + 1;
   if (j < 0 || j >= ids.length) return { ok: true };
@@ -151,7 +151,7 @@ export async function moveBanner(
       .from("banners")
       .update({ sort_order: k })
       .eq("id", ids[k]);
-    if (error) return { error: "Order save hoy ni: " + error.message };
+    if (error) return { error: "Could not save the order: " + error.message };
   }
 
   refresh();
@@ -159,7 +159,7 @@ export async function moveBanner(
 }
 
 export async function deleteBanner(id: string): Promise<BannerResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { data: old } = await supabase
@@ -169,7 +169,7 @@ export async function deleteBanner(id: string): Promise<BannerResult> {
     .maybeSingle();
 
   const { error } = await supabase.from("banners").delete().eq("id", id);
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   await removeFile(supabase, (old?.image_url as string | null) ?? null);
 

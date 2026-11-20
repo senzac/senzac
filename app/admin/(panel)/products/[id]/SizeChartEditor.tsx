@@ -35,13 +35,13 @@ export default function SizeChartEditor({
     if (!t) return;
     if (
       value.rows.length > 0 &&
-      !window.confirm("Ekhon-er size chart bodle jabe. Template load korben?")
+      !window.confirm("This will replace the current size chart. Load the template?")
     ) {
       return;
     }
     change(parseChart(t.chart));
     setMessage(
-      `"${t.name}" load hoyeche. Ekhon bodlate paro, tarpor Save koro.`
+      `"${t.name}" loaded. You can edit it now, then click Save.`
     );
   }
 
@@ -52,12 +52,12 @@ export default function SizeChartEditor({
     const payload = value.rows.length === 0 ? null : value;
     const res = await updateSizeChart(productId, payload);
     if (res.error) setError(res.error);
-    else setMessage("Size chart save hoyeche.");
+    else setMessage("Size chart saved.");
     setBusy(false);
   }
 
   async function saveAsTemplate() {
-    const name = window.prompt("Template-er naam (jemon Oversized Tee):");
+    const name = window.prompt("Template name (e.g. Oversized Tee):");
     if (!name) return;
     setBusy(true);
     setError(null);
@@ -65,7 +65,7 @@ export default function SizeChartEditor({
     const res = await saveTemplate(null, name, value);
     if (res.error) setError(res.error);
     else {
-      setMessage(`Template "${name.trim()}" save hoyeche.`);
+      setMessage(`Template "${name.trim()}" saved.`);
       router.refresh();
     }
     setBusy(false);
@@ -75,8 +75,8 @@ export default function SizeChartEditor({
     <section className="mt-12 max-w-3xl border-t border-line pt-8">
       <h2 className="mb-1 text-xl font-semibold">Size chart</h2>
       <p className="mb-4 text-sm text-muted">
-        Ei product-er nijer size chart. Template theke load kore ekhane
-        bodlale shudhu ei product-er chart bodlabe.
+        This product's own size chart. If you load a template and edit it here,
+        only this product's chart changes.
       </p>
 
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm">
@@ -87,8 +87,8 @@ export default function SizeChartEditor({
         >
           <option value="">
             {templates.length === 0
-              ? "Kono template nei"
-              : "Template theke load koro"}
+              ? "No templates yet"
+              : "Load from template"}
           </option>
           {templates.map((t) => (
             <option key={t.id} value={t.id}>

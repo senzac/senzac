@@ -30,7 +30,7 @@ async function run(
   paymentStatus: string | null,
   kind: Kind
 ): Promise<OrderResult> {
-  if (!UUID.test(orderId)) return { error: "Order ID thik na." };
+  if (!UUID.test(orderId)) return { error: "Invalid order ID." };
   const cleanNote = note.trim().slice(0, 300);
   const { supabase } = await requireAdmin();
 
@@ -43,9 +43,9 @@ async function run(
 
   if (error) {
     if (error.message.includes("ORDER_CLOSED")) {
-      return { error: "Cancelled/rejected order abar chalu kora jay na." };
+      return { error: "A cancelled or rejected order cannot be reopened." };
     }
-    return { error: "Update hoy ni: " + error.message };
+    return { error: "Could not update: " + error.message };
   }
 
   // Customer-ke email, ar stock ferot ashle "back in stock" email
@@ -66,7 +66,7 @@ export async function updateOrderStatus(
   status: string,
   note: string
 ): Promise<OrderResult> {
-  if (!STATUSES.includes(status)) return { error: "Status thik na." };
+  if (!STATUSES.includes(status)) return { error: "Invalid status." };
   return run(orderId, status, note, null, "status");
 }
 

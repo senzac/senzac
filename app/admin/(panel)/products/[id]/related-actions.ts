@@ -12,13 +12,13 @@ export async function setRelatedProducts(
   productId: string,
   ids: string[]
 ): Promise<RelatedResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   if (!Array.isArray(ids) || ids.length > 12) {
-    return { error: "Maximum 12-ta related product dewa jabe." };
+    return { error: "You can select up to 12 related products." };
   }
   const unique = Array.from(new Set(ids));
   if (!unique.every((id) => UUID.test(id) && id !== productId)) {
-    return { error: "Related product thik na." };
+    return { error: "Invalid related product." };
   }
 
   const { supabase } = await requireAdmin();
@@ -32,7 +32,7 @@ export async function setRelatedProducts(
     : supabase.from("related_products").delete().eq("product_id", productId);
 
   const { error: delError } = await del;
-  if (delError) return { error: "Save hoy ni: " + delError.message };
+  if (delError) return { error: "Could not save: " + delError.message };
 
   if (unique.length > 0) {
     const { error } = await supabase.from("related_products").upsert(
@@ -43,7 +43,7 @@ export async function setRelatedProducts(
       })),
       { onConflict: "product_id,related_id" }
     );
-    if (error) return { error: "Save hoy ni: " + error.message };
+    if (error) return { error: "Could not save: " + error.message };
   }
 
   revalidatePath(`/admin/products/${productId}`);

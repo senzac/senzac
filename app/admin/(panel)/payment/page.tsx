@@ -17,9 +17,9 @@ export default async function PaymentSettingsPage() {
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Payment settings</h1>
       <p className="mb-6 text-sm text-muted">
-        bKash/Nagad number customer checkout-e dekhbe. Customer Transaction ID
-        dile order &quot;Payment Verification&quot; hishebe ashbe. Apni
-        verify kore approve korle tobei order confirm hobe.
+        The bKash/Nagad number is shown to customers at checkout. When a customer enters a Transaction ID,
+        the order appears as &quot;Payment Verification&quot;. The order
+        is confirmed only after you verify and approve the payment.
       </p>
       <PaymentForm settings={parsePaymentSettings(data?.value)} />
     </div>

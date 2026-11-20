@@ -25,8 +25,8 @@ export default async function BannersPage() {
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Banners</h1>
       <p className="mb-6 text-sm text-muted">
-        Homepage-er upor-er slider. Banner-er upor kono lekha dekhano hoy na.
-        Order bodlate &uarr; &darr; use koro.
+        The slider at the top of the homepage. No text is shown over banners.
+        Use &uarr; &darr; to change the order.
       </p>
       <BannersManager
         banners={(banners.data ?? []) as BannerItem[]}

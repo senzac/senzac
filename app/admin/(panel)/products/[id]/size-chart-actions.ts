@@ -13,14 +13,14 @@ export async function updateSizeChart(
   productId: string,
   chart: SizeChart | null
 ): Promise<SizeChartResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   const { supabase } = await requireAdmin();
 
   let clean: SizeChart | null = null;
 
   if (chart && chart.rows.length > 0) {
     const res = cleanChart(chart);
-    if (res.error || !res.chart) return { error: res.error ?? "Chart thik na." };
+    if (res.error || !res.chart) return { error: res.error ?? "Invalid chart." };
     clean = res.chart;
   }
 
@@ -29,7 +29,7 @@ export async function updateSizeChart(
     .update({ size_chart: clean, updated_at: new Date().toISOString() })
     .eq("id", productId);
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath(`/admin/products/${productId}`);
   return { ok: true };

@@ -41,9 +41,9 @@ export default function ProductCollections({
 
       {collections.length === 0 ? (
         <p className="text-sm text-muted">
-          Ekhono kono collection nei.{" "}
+          No collections yet.{" "}
           <Link href="/admin/collections" className="underline">
-            Collection banao
+            Create a collection
           </Link>
           .
         </p>
@@ -64,7 +64,7 @@ export default function ProductCollections({
           </div>
 
           {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-          {saved && <p className="mb-3 text-sm text-green-700">Save hoyeche.</p>}
+          {saved && <p className="mb-3 text-sm text-green-700">Saved.</p>}
 
           <button
             type="button"

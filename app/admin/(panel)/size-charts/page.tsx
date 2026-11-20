@@ -15,8 +15,8 @@ export default async function SizeChartsPage() {
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Size chart templates</h1>
       <p className="mb-6 text-sm text-muted">
-        Ekbar template banao, tarpor jekono product-er edit page theke load
-        koro. Product-e load korar por seta shudhu oi product-er nijer chart.
+        Create a template once, then load it from any product's edit page.
+        After loading, it becomes that product's own chart.
       </p>
       <TemplatesManager templates={data ?? []} />
     </div>

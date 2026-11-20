@@ -42,7 +42,7 @@ export default function CartView() {
           }
         }
       } catch {
-        if (!cancelled) setError("Price load hoy ni. Page refresh koro.");
+        if (!cancelled) setError("Could not load prices. Please refresh the page.");
       }
     }, 150);
 
@@ -279,7 +279,7 @@ export default function CartView() {
 
           {hasUnavailable && (
             <p className="mt-4 text-xs text-red-600">
-              Sold out ba unavailable item remove korle checkout kora jabe.
+              Please remove sold out or unavailable items to continue to checkout.
             </p>
           )}
 

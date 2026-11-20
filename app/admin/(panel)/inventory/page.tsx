@@ -81,8 +81,8 @@ export default async function InventoryPage({
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Inventory</h1>
       <p className="mb-6 text-sm text-muted">
-        Variant onujayi stock. Stock 0 theke bariye Save korle &quot;Notify
-        me&quot; dewa customer-ra email pabe.
+        Stock per variant. When you raise stock from 0 and click Save, customers who requested &quot;Notify
+        me&quot; will receive an email.
       </p>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -118,7 +118,7 @@ export default async function InventoryPage({
       </form>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">Kono variant pawa jay ni.</p>
+        <p className="text-sm text-muted">No variants found.</p>
       ) : (
         <InventoryTable rows={rows} />
       )}

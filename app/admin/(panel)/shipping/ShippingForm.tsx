@@ -24,7 +24,7 @@ function ZoneRow({ zone }: { zone: ZoneItem }) {
     setError(null);
     const res = await updateZone(zone.id, Number(charge), active);
     if (res.error) setError(res.error);
-    else setMessage("Save hoyeche.");
+    else setMessage("Saved.");
     setBusy(false);
   }
 

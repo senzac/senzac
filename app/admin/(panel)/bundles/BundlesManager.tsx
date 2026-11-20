@@ -61,7 +61,7 @@ function BundleForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="mb-1 block text-sm">Koyta T-shirt (quantity) *</label>
+          <label className="mb-1 block text-sm">Number of T-shirts (quantity) *</label>
           <input
             name="quantity"
             type="number"
@@ -88,7 +88,7 @@ function BundleForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-sm">Naam (optional)</label>
+        <label className="mb-1 block text-sm">Name (optional)</label>
         <input
           name="name"
           defaultValue={initial?.name ?? ""}
@@ -98,16 +98,16 @@ function BundleForm({
       </div>
 
       <div>
-        <label className="mb-1 block text-sm">Kon product-e kaj korbe</label>
+        <label className="mb-1 block text-sm">Applies to</label>
         <select
           name="product_id"
           defaultValue={initial?.product_id ?? ""}
           className={inputClass}
         >
-          <option value="">Shob product (general offer)</option>
+          <option value="">All products (general offer)</option>
           {products.map((p) => (
             <option key={p.id} value={p.id}>
-              Shudhu: {p.name}
+              Only: {p.name}
             </option>
           ))}
         </select>
@@ -159,10 +159,10 @@ export default function BundlesManager({
   const [error, setError] = useState<string | null>(null);
 
   const productName = (id: string | null) =>
-    id ? products.find((p) => p.id === id)?.name ?? "Unknown product" : "Shob product";
+    id ? products.find((p) => p.id === id)?.name ?? "Unknown product" : "All products";
 
   async function remove(b: BundleItem) {
-    if (!window.confirm(`"${b.name}" delete korben?`)) return;
+    if (!window.confirm(`"${b.name}" will be deleted. Continue?`)) return;
     setBusy(true);
     setError(null);
     const res = await deleteBundle(b.id);
@@ -188,7 +188,7 @@ export default function BundlesManager({
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
       {bundles.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono bundle offer nei.</p>
+        <p className="text-sm text-muted">No bundle offers yet.</p>
       ) : (
         <div className="max-w-3xl overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">

@@ -14,7 +14,7 @@ export async function addVariant(
   productId: string,
   formData: FormData
 ): Promise<VariantResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   const { supabase } = await requireAdmin();
 
   const size = String(formData.get("size") ?? "").trim().toUpperCase();
@@ -22,11 +22,11 @@ export async function addVariant(
   const sku = String(formData.get("sku") ?? "").trim().toUpperCase();
   const stock = Number(formData.get("stock") ?? 0);
 
-  if (!size) return { error: "Size dao (jemon M)." };
-  if (!color) return { error: "Color dao (jemon Black)." };
-  if (!sku) return { error: "SKU dao (jemon TEE-M-BLK)." };
+  if (!size) return { error: "Please enter a size (e.g. M)." };
+  if (!color) return { error: "Please enter a color (e.g. Black)." };
+  if (!sku) return { error: "Please enter a SKU (e.g. TEE-M-BLK)." };
   if (!Number.isInteger(stock) || stock < 0) {
-    return { error: "Stock 0 ba tar beshi purno songkha hote hobe." };
+    return { error: "Stock must be a whole number, 0 or more." };
   }
 
   const { error } = await supabase.from("product_variants").insert({
@@ -39,9 +39,9 @@ export async function addVariant(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Ei SKU ba ei size + color already ache." };
+      return { error: "This SKU or size + color combination already exists." };
     }
-    return { error: "Save hoy ni: " + error.message };
+    return { error: "Could not save: " + error.message };
   }
 
   revalidatePath(`/admin/products/${productId}`);
@@ -55,10 +55,10 @@ export async function updateVariant(
   isActive: boolean
 ): Promise<VariantResult> {
   if (!UUID.test(variantId) || !UUID.test(productId)) {
-    return { error: "ID thik na." };
+    return { error: "Invalid ID." };
   }
   if (!Number.isInteger(stock) || stock < 0) {
-    return { error: "Stock 0 ba tar beshi purno songkha hote hobe." };
+    return { error: "Stock must be a whole number, 0 or more." };
   }
   const { supabase } = await requireAdmin();
 
@@ -68,7 +68,7 @@ export async function updateVariant(
     .eq("id", variantId)
     .eq("product_id", productId);
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   // Stock thakle, "Notify me" dewa customer-der email jabe
   if (stock > 0 && isActive) {
@@ -86,7 +86,7 @@ export async function deleteVariant(
   productId: string
 ): Promise<VariantResult> {
   if (!UUID.test(variantId) || !UUID.test(productId)) {
-    return { error: "ID thik na." };
+    return { error: "Invalid ID." };
   }
   const { supabase } = await requireAdmin();
 
@@ -96,7 +96,7 @@ export async function deleteVariant(
     .eq("id", variantId)
     .eq("product_id", productId);
 
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   revalidatePath(`/admin/products/${productId}`);
   return { ok: true };

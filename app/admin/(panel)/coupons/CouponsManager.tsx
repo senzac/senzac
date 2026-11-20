@@ -145,7 +145,7 @@ function CouponForm({
             min="1"
             step="1"
             defaultValue={initial?.usage_limit ?? ""}
-            placeholder="Khali = unlimited"
+            placeholder="Empty = unlimited"
             className={inputClass}
           />
         </div>
@@ -157,7 +157,7 @@ function CouponForm({
             min="1"
             step="1"
             defaultValue={initial?.per_customer_limit ?? ""}
-            placeholder="Khali = unlimited"
+            placeholder="Empty = unlimited"
             className={inputClass}
           />
         </div>
@@ -203,7 +203,7 @@ export default function CouponsManager({ coupons }: { coupons: CouponItem[] }) {
   const [error, setError] = useState<string | null>(null);
 
   async function remove(c: CouponItem) {
-    if (!window.confirm(`"${c.code}" delete korben?`)) return;
+    if (!window.confirm(`"${c.code}" will be deleted. Continue?`)) return;
     setBusy(true);
     setError(null);
     const res = await deleteCoupon(c.id);
@@ -228,7 +228,7 @@ export default function CouponsManager({ coupons }: { coupons: CouponItem[] }) {
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
       {coupons.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono coupon nei.</p>
+        <p className="text-sm text-muted">No coupons yet.</p>
       ) : (
         <div className="overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">

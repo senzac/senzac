@@ -50,7 +50,7 @@ export default async function CustomersPage({
       <div>
         <h1 className="mb-4 text-2xl font-semibold">Customers</h1>
         <p className="text-sm text-red-600">
-          Load hoy ni. Migration 011 SQL run kora hoyeche kina dekho.
+          Could not load. Check that the migration 011 SQL has been run.
         </p>
         <p className="mt-2 text-xs text-muted">{error.message}</p>
       </div>
@@ -72,15 +72,15 @@ export default async function CustomersPage({
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Customers</h1>
       <p className="mb-6 text-sm text-muted">
-        Jara order korechhe (phone number onujayi). &quot;Registered&quot; mane
-        account diye login kore order koreche.
+        People who have placed orders (grouped by phone number). &quot;Registered&quot; means
+        they ordered while logged in to an account.
       </p>
 
       <form method="get" className="mb-6 flex gap-3">
         <input
           name="q"
           defaultValue={q}
-          placeholder="Phone, naam ba email"
+          placeholder="Phone, name or email"
           className="w-72 border border-line bg-white px-3 py-2 text-sm"
         />
         <button
@@ -100,7 +100,7 @@ export default async function CustomersPage({
       <p className="mb-3 text-sm text-muted">{total} customer</p>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted">Kono customer pawa jay ni.</p>
+        <p className="text-sm text-muted">No customers found.</p>
       ) : (
         <div className="overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">

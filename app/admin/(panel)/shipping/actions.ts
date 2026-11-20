@@ -12,9 +12,9 @@ export async function updateZone(
   charge: number,
   active: boolean
 ): Promise<ZoneResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   if (!Number.isFinite(charge) || charge < 0 || charge > 100000) {
-    return { error: "Charge thik moto dao." };
+    return { error: "Please enter a valid charge." };
   }
   const { supabase } = await requireAdmin();
 
@@ -23,6 +23,6 @@ export async function updateZone(
     .update({ charge, is_active: active })
     .eq("id", id);
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
   return { ok: true };
 }

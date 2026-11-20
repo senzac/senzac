@@ -61,8 +61,8 @@ export default function RelatedProducts({
     <section className="mt-12 max-w-3xl border-t border-line pt-8">
       <h2 className="mb-1 text-xl font-semibold">Related products</h2>
       <p className="mb-4 text-sm text-muted">
-        Product page-er niche ei product-gulo dekhabe. Kichu na dile latest 4-ta
-        automatic dekhabe.
+        These products are shown below the product page. If you select none, the latest 4
+        products are shown automatically.
       </p>
 
       {selected.length > 0 && (
@@ -109,7 +109,7 @@ export default function RelatedProducts({
           onChange={(e) => setPick(e.target.value)}
           className="flex-1 border border-line bg-white px-3 py-2 text-sm"
         >
-          <option value="">Product add koro</option>
+          <option value="">Add a product</option>
           {remaining.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -127,7 +127,7 @@ export default function RelatedProducts({
       </div>
 
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
-      {saved && <p className="mb-3 text-sm text-green-700">Save hoyeche.</p>}
+      {saved && <p className="mb-3 text-sm text-green-700">Saved.</p>}
 
       <button
         type="button"

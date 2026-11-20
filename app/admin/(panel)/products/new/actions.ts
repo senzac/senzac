@@ -35,23 +35,23 @@ export async function createProduct(
   const front = String(formData.get("front_image_url") ?? "");
   const back = String(formData.get("back_image_url") ?? "");
 
-  if (!name) return { error: "Product-er naam dao." };
-  if (!slug) return { error: "Slug banano jachche na. English-e naam ba slug dao." };
+  if (!name) return { error: "Please enter the product name." };
+  if (!slug) return { error: "Could not create a slug. Please enter a name or slug in English." };
   if (price === null || Number.isNaN(price) || price < 0) {
-    return { error: "Price thik moto dao." };
+    return { error: "Please enter a valid price." };
   }
   if (
     discount !== null &&
     (Number.isNaN(discount) || discount < 0 || discount >= price)
   ) {
-    return { error: "Discount price, normal price-er cheye kom hote hobe." };
+    return { error: "Discount price must be lower than the regular price." };
   }
 
   // Shudhu amader nijer storage-er image allow
   const base = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/product-images/`;
   for (const url of [front, back]) {
     if (url && !url.startsWith(base)) {
-      return { error: "Image URL thik na." };
+      return { error: "Invalid image URL." };
     }
   }
 
@@ -71,9 +71,9 @@ export async function createProduct(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "Ei slug already ache. Onno slug dao." };
+      return { error: "This slug is already in use. Please choose another." };
     }
-    return { error: "Product save hoy ni: " + error.message };
+    return { error: "Could not save the product: " + error.message };
   }
 
   revalidatePath("/");

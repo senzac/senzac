@@ -45,7 +45,7 @@ export default function TemplatesManager({
     if (res.error) {
       setError(res.error);
     } else {
-      setMessage("Template save hoyeche.");
+      setMessage("Template saved.");
       reset();
       router.refresh();
     }
@@ -53,7 +53,7 @@ export default function TemplatesManager({
   }
 
   async function remove(t: TemplateItem) {
-    if (!window.confirm(`"${t.name}" delete korben? Product-er chart bodlabe na.`)) {
+    if (!window.confirm(`"${t.name}" will be deleted. Charts already applied to products will not change. Continue?`)) {
       return;
     }
     setBusy(true);
@@ -75,7 +75,7 @@ export default function TemplatesManager({
         </h2>
 
         <label className="mb-4 block text-sm">
-          Template naam
+          Template name
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -112,7 +112,7 @@ export default function TemplatesManager({
 
       <h2 className="mb-3 text-lg font-semibold">Saved templates</h2>
       {templates.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono template nei.</p>
+        <p className="text-sm text-muted">No templates yet.</p>
       ) : (
         <ul className="divide-y divide-line border border-line bg-white">
           {templates.map((t) => {

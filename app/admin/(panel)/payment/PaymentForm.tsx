@@ -24,7 +24,7 @@ function MethodBox({
           name={`${prefix}_enabled`}
           defaultChecked={value.enabled}
         />
-        {title} chalu
+        Enable {title}
       </label>
       <div>
         <label className="mb-1 block text-sm">{title} number</label>
@@ -36,12 +36,12 @@ function MethodBox({
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm">Customer-ke instruction</label>
+        <label className="mb-1 block text-sm">Instructions for the customer</label>
         <textarea
           name={`${prefix}_instructions`}
           rows={3}
           defaultValue={value.instructions}
-          placeholder="Send Money korun, tarpor Transaction ID likhun."
+          placeholder="Send Money to this number, then enter the Transaction ID."
           className={inputClass}
         />
       </div>
@@ -77,12 +77,12 @@ export default function PaymentForm({ settings }: { settings: PaymentSettings })
             name="cod_enabled"
             defaultChecked={settings.cod.enabled}
           />
-          Cash on Delivery chalu
+          Enable Cash on Delivery
         </label>
       </section>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {saved && <p className="text-sm text-green-700">Save hoyeche.</p>}
+      {saved && <p className="text-sm text-green-700">Saved.</p>}
 
       <button
         type="submit"

@@ -17,14 +17,14 @@ export async function saveTemplate(
   const { supabase } = await requireAdmin();
 
   const cleanName = String(name ?? "").trim();
-  if (!cleanName) return { error: "Template-er naam dao." };
-  if (cleanName.length > 60) return { error: "Naam 60 akkhor-er moddhe dao." };
+  if (!cleanName) return { error: "Please enter a template name." };
+  if (cleanName.length > 60) return { error: "Name must be 60 characters or fewer." };
   if (!chart || !Array.isArray(chart.rows) || chart.rows.length === 0) {
-    return { error: "Kom-pokkhe ekta size row dao." };
+    return { error: "Please add at least one size row." };
   }
 
   const res = cleanChart(chart);
-  if (res.error || !res.chart) return { error: res.error ?? "Chart thik na." };
+  if (res.error || !res.chart) return { error: res.error ?? "Invalid chart." };
 
   const query = id
     ? UUID.test(id)
@@ -37,14 +37,14 @@ export async function saveTemplate(
         .from("size_chart_templates")
         .insert({ name: cleanName, chart: res.chart });
 
-  if (!query) return { error: "Template ID thik na." };
+  if (!query) return { error: "Invalid template ID." };
 
   const { error } = await query;
   if (error) {
     if (error.code === "23505") {
-      return { error: "Ei naam-e template already ache." };
+      return { error: "A template with this name already exists." };
     }
-    return { error: "Save hoy ni: " + error.message };
+    return { error: "Could not save: " + error.message };
   }
 
   revalidatePath("/admin/size-charts");
@@ -52,7 +52,7 @@ export async function saveTemplate(
 }
 
 export async function deleteTemplate(id: string): Promise<TemplateResult> {
-  if (!UUID.test(id)) return { error: "Template ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid template ID." };
   const { supabase } = await requireAdmin();
 
   const { error } = await supabase
@@ -60,7 +60,7 @@ export async function deleteTemplate(id: string): Promise<TemplateResult> {
     .delete()
     .eq("id", id);
 
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   revalidatePath("/admin/size-charts");
   return { ok: true };

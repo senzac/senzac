@@ -36,9 +36,9 @@ export async function createCollection(
   const slug = slugify(String(formData.get("slug") ?? "").trim() || name);
   const image = String(formData.get("image_url") ?? "");
 
-  if (!name) return { error: "Collection-er naam dao." };
-  if (!slug) return { error: "Slug banano jachche na. English-e naam ba slug dao." };
-  if (!imageOk(image)) return { error: "Image URL thik na." };
+  if (!name) return { error: "Please enter the collection name." };
+  if (!slug) return { error: "Could not create a slug. Please enter a name or slug in English." };
+  if (!imageOk(image)) return { error: "Invalid image URL." };
 
   const { data: last } = await supabase
     .from("collections")
@@ -56,8 +56,8 @@ export async function createCollection(
   });
 
   if (error) {
-    if (error.code === "23505") return { error: "Ei slug already ache." };
-    return { error: "Save hoy ni: " + error.message };
+    if (error.code === "23505") return { error: "This slug is already in use." };
+    return { error: "Could not save: " + error.message };
   }
 
   refresh();
@@ -68,16 +68,16 @@ export async function updateCollection(
   id: string,
   formData: FormData
 ): Promise<CollectionResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const name = String(formData.get("name") ?? "").trim();
   const slug = slugify(String(formData.get("slug") ?? "").trim() || name);
   const image = String(formData.get("image_url") ?? "");
 
-  if (!name) return { error: "Collection-er naam dao." };
-  if (!slug) return { error: "Slug banano jachche na." };
-  if (!imageOk(image)) return { error: "Image URL thik na." };
+  if (!name) return { error: "Please enter the collection name." };
+  if (!slug) return { error: "Could not create a slug." };
+  if (!imageOk(image)) return { error: "Invalid image URL." };
 
   const update: Record<string, unknown> = {
     name,
@@ -92,8 +92,8 @@ export async function updateCollection(
     .eq("id", id);
 
   if (error) {
-    if (error.code === "23505") return { error: "Ei slug already ache." };
-    return { error: "Save hoy ni: " + error.message };
+    if (error.code === "23505") return { error: "This slug is already in use." };
+    return { error: "Could not save: " + error.message };
   }
 
   refresh();
@@ -104,7 +104,7 @@ export async function moveCollection(
   id: string,
   direction: "up" | "down"
 ): Promise<CollectionResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { data } = await supabase
@@ -115,7 +115,7 @@ export async function moveCollection(
 
   const ids = (data ?? []).map((r) => r.id as string);
   const i = ids.indexOf(id);
-  if (i === -1) return { error: "Collection pai ni." };
+  if (i === -1) return { error: "Collection not found." };
 
   const j = direction === "up" ? i - 1 : i + 1;
   if (j < 0 || j >= ids.length) return { ok: true };
@@ -127,7 +127,7 @@ export async function moveCollection(
       .from("collections")
       .update({ sort_order: k })
       .eq("id", ids[k]);
-    if (error) return { error: "Order save hoy ni: " + error.message };
+    if (error) return { error: "Could not save the order: " + error.message };
   }
 
   refresh();
@@ -135,11 +135,11 @@ export async function moveCollection(
 }
 
 export async function deleteCollection(id: string): Promise<CollectionResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { error } = await supabase.from("collections").delete().eq("id", id);
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   refresh();
   return { ok: true };

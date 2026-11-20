@@ -25,9 +25,9 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 async function uploadImage(file: File): Promise<string> {
   if (!ALLOWED.includes(file.type)) {
-    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+    throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
-  if (file.size > MAX_SIZE) throw new Error("Image 5MB-er choto hote hobe.");
+  if (file.size > MAX_SIZE) throw new Error("Image must be smaller than 5MB.");
 
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -37,7 +37,7 @@ async function uploadImage(file: File): Promise<string> {
   const { error } = await supabase.storage
     .from("banner-images")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-  if (error) throw new Error("Image upload hoy ni: " + error.message);
+  if (error) throw new Error("Image upload failed: " + error.message);
 
   return supabase.storage.from("banner-images").getPublicUrl(path).data.publicUrl;
 }
@@ -77,7 +77,7 @@ function BannerForm({
       fd.delete("image");
 
       if (file?.size) fd.set("image_url", await uploadImage(file));
-      else if (!initial) throw new Error("Banner image dao.");
+      else if (!initial) throw new Error("Please add a banner image.");
 
       const res = initial
         ? await updateBanner(initial.id, fd)
@@ -88,7 +88,7 @@ function BannerForm({
       setLinkType("none");
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }
@@ -105,7 +105,7 @@ function BannerForm({
 
       <div>
         <label className="mb-1 block text-sm">
-          Banner image {initial ? "(bodlate chaile notun dao)" : "*"}
+          Banner image {initial ? "(upload a new one to replace)" : "*"}
         </label>
         {initial && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -122,21 +122,21 @@ function BannerForm({
           className="text-sm"
         />
         <p className="mt-1 text-xs text-muted">
-          Size: 1920 x 840 px (wide) bhalo. Text image-er bhitore na dewai bhalo.
+          Recommended size: 1920 x 840 px (wide). It is best not to put text inside the image.
         </p>
       </div>
 
       <div>
-        <label className="mb-1 block text-sm">Click korle kothay jabe</label>
+        <label className="mb-1 block text-sm">Where should it link to?</label>
         <select
           name="link_type"
           value={linkType}
           onChange={(e) => setLinkType(e.target.value)}
           className={inputClass}
         >
-          <option value="none">Kothao na</option>
-          <option value="collection">Ekta collection-e</option>
-          <option value="product">Ekta product-e</option>
+          <option value="none">Nowhere</option>
+          <option value="collection">A collection</option>
+          <option value="product">A product</option>
         </select>
       </div>
 
@@ -148,7 +148,7 @@ function BannerForm({
             defaultValue={initial?.link_id ?? ""}
             className={inputClass}
           >
-            <option value="">Select koro</option>
+            <option value="">Select...</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>
                 {o.name}
@@ -164,7 +164,7 @@ function BannerForm({
           type="checkbox"
           defaultChecked={initial ? initial.is_active : true}
         />
-        Active (homepage-e dekhabe)
+        Active (visible on the homepage)
       </label>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -212,7 +212,7 @@ export default function BannersManager({
     if (b.link_type === "product") {
       return `Product: ${products.find((p) => p.id === b.link_id)?.name ?? "?"}`;
     }
-    return "Kono link nei";
+    return "No link";
   }
 
   async function move(id: string, dir: "up" | "down") {
@@ -225,7 +225,7 @@ export default function BannersManager({
   }
 
   async function remove(b: BannerItem) {
-    if (!window.confirm("Ei banner delete korben?")) return;
+    if (!window.confirm("Delete this banner?")) return;
     setBusy(true);
     setError(null);
     const res = await deleteBanner(b.id);
@@ -252,7 +252,7 @@ export default function BannersManager({
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
       {banners.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono banner nei.</p>
+        <p className="text-sm text-muted">No banners yet.</p>
       ) : (
         <ul className="max-w-3xl divide-y divide-line border border-line bg-white">
           {banners.map((b, i) => (

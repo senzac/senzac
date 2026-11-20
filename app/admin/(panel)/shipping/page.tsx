@@ -30,8 +30,8 @@ export default async function ShippingPage() {
     <div>
       <h1 className="mb-2 text-2xl font-semibold">Delivery charge</h1>
       <p className="mb-6 text-sm text-muted">
-        3-ta zone-er charge ekhan theke bodlano jabe. Checkout-e customer-er
-        address onujayi ei charge apni apni boshbe.
+        Change the charge for each of the 3 delivery zones here. At checkout, the
+        right charge is applied automatically based on the customer's address.
       </p>
       <ShippingForm zones={zones} />
     </div>

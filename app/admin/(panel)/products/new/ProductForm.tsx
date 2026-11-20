@@ -10,10 +10,10 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 async function uploadImage(file: File, side: string): Promise<string> {
   if (!ALLOWED.includes(file.type)) {
-    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+    throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
   if (file.size > MAX_SIZE) {
-    throw new Error("Image 5MB-er choto hote hobe.");
+    throw new Error("Image must be smaller than 5MB.");
   }
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -24,7 +24,7 @@ async function uploadImage(file: File, side: string): Promise<string> {
     .from("product-images")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
 
-  if (error) throw new Error("Image upload hoy ni: " + error.message);
+  if (error) throw new Error("Image upload failed: " + error.message);
 
   return supabase.storage.from("product-images").getPublicUrl(path).data
     .publicUrl;
@@ -49,7 +49,7 @@ export default function ProductForm() {
       const backFile = fd.get("back_image") as File;
 
       if (!frontFile?.size || !backFile?.size) {
-        throw new Error("Front ar Back duita image-i dao.");
+        throw new Error("Please add both a front and a back image.");
       }
 
       const [frontUrl, backUrl] = await Promise.all([
@@ -68,7 +68,7 @@ export default function ProductForm() {
       router.push("/admin/products");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
       setPending(false);
     }
   }
@@ -82,7 +82,7 @@ export default function ProductForm() {
 
       <div>
         <label className="mb-1 block text-sm">
-          Slug (URL-er naam, khali rakhle naam theke hobe)
+          Slug (URL name, generated from the name if left empty)
         </label>
         <input name="slug" placeholder="gaming-black-tee" className={inputClass} />
       </div>
@@ -161,7 +161,7 @@ export default function ProductForm() {
       <div className="flex gap-6 text-sm">
         <label className="flex items-center gap-2">
           <input name="is_active" type="checkbox" defaultChecked />
-          Active (shop-e dekhabe)
+          Active (visible in the shop)
         </label>
         <label className="flex items-center gap-2">
           <input name="is_featured" type="checkbox" />

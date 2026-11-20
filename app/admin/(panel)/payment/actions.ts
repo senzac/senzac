@@ -22,15 +22,15 @@ export async function savePaymentSettings(
 
   for (const [label, m] of [["bKash", bkash], ["Nagad", nagad]] as const) {
     if (m.instructions.length > 500) {
-      return { error: `${label} instruction 500 akkhor-er moddhe dao.` };
+      return { error: `${label} instructions must be 500 characters or fewer.` };
     }
     if (m.enabled && !/^01[3-9]\d{8}$/.test(m.number)) {
-      return { error: `${label} chalu korte hole thik number dao (01XXXXXXXXX).` };
+      return { error: `${label} needs a valid number to be enabled (01XXXXXXXXX).` };
     }
   }
 
   if (!bkash.enabled && !nagad.enabled && !cod.enabled) {
-    return { error: "Kom-pokkhe ekta payment method chalu rakho." };
+    return { error: "Keep at least one payment method enabled." };
   }
 
   const { error } = await supabase.from("site_settings").upsert(
@@ -42,6 +42,6 @@ export async function savePaymentSettings(
     { onConflict: "key" }
   );
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
   return { ok: true };
 }

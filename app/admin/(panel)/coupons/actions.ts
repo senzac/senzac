@@ -38,37 +38,37 @@ function parse(fd: FormData): Parsed {
   const expiresRaw = String(fd.get("expires_at") ?? "").trim();
 
   if (!/^[A-Z0-9_-]{3,30}$/.test(code)) {
-    return { error: "Code 3-30 akkhor, shudhu A-Z, 0-9, - ar _." };
+    return { error: "Code must be 3-30 characters: A-Z, 0-9, - and _ only." };
   }
   if (type !== "percentage" && type !== "fixed") {
-    return { error: "Discount type thik na." };
+    return { error: "Invalid discount type." };
   }
   if (!Number.isFinite(value) || value <= 0) {
-    return { error: "Discount value 0-er cheye beshi hote hobe." };
+    return { error: "Discount value must be greater than 0." };
   }
   if (type === "percentage" && value > 100) {
-    return { error: "Percentage 100-er beshi hote parbe na." };
+    return { error: "Percentage cannot be more than 100." };
   }
   if (!Number.isFinite(min) || min < 0) {
-    return { error: "Minimum order amount thik moto dao." };
+    return { error: "Please enter a valid minimum order amount." };
   }
 
   let expires: string | null = null;
   if (expiresRaw) {
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(expiresRaw)) {
-      return { error: "Expiry date thik na." };
+      return { error: "Invalid expiry date." };
     }
     // Bangladesh time (UTC+6) hishebe
     const d = new Date(`${expiresRaw}:00+06:00`);
-    if (Number.isNaN(d.getTime())) return { error: "Expiry date thik na." };
+    if (Number.isNaN(d.getTime())) return { error: "Invalid expiry date." };
     expires = d.toISOString();
   }
 
   const usage = optionalInt(fd.get("usage_limit"));
   const per = optionalInt(fd.get("per_customer_limit"));
-  if (usage === "bad") return { error: "Usage limit 1 ba beshi purno songkha." };
+  if (usage === "bad") return { error: "Usage limit must be a whole number, 1 or more." };
   if (per === "bad") {
-    return { error: "Per-customer limit 1 ba beshi purno songkha." };
+    return { error: "Per-customer limit must be a whole number, 1 or more." };
   }
 
   return {
@@ -92,8 +92,8 @@ export async function createCoupon(fd: FormData): Promise<CouponResult> {
 
   const { error } = await supabase.from("coupons").insert(p.values);
   if (error) {
-    if (error.code === "23505") return { error: "Ei code already ache." };
-    return { error: "Save hoy ni: " + error.message };
+    if (error.code === "23505") return { error: "This code already exists." };
+    return { error: "Could not save: " + error.message };
   }
 
   revalidatePath("/admin/coupons");
@@ -104,15 +104,15 @@ export async function updateCoupon(
   id: string,
   fd: FormData
 ): Promise<CouponResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
   const p = parse(fd);
   if ("error" in p) return { error: p.error };
 
   const { error } = await supabase.from("coupons").update(p.values).eq("id", id);
   if (error) {
-    if (error.code === "23505") return { error: "Ei code already ache." };
-    return { error: "Save hoy ni: " + error.message };
+    if (error.code === "23505") return { error: "This code already exists." };
+    return { error: "Could not save: " + error.message };
   }
 
   revalidatePath("/admin/coupons");
@@ -120,7 +120,7 @@ export async function updateCoupon(
 }
 
 export async function deleteCoupon(id: string): Promise<CouponResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { data } = await supabase
@@ -131,12 +131,12 @@ export async function deleteCoupon(id: string): Promise<CouponResult> {
 
   if (data && Number(data.used_count) > 0) {
     return {
-      error: "Ei coupon already use hoyeche. Delete na kore Active tik tule dao.",
+      error: "This coupon has already been used. Deactivate it instead of deleting.",
     };
   }
 
   const { error } = await supabase.from("coupons").delete().eq("id", id);
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   revalidatePath("/admin/coupons");
   return { ok: true };

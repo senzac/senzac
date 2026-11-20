@@ -12,9 +12,9 @@ export async function setProductCollections(
   productId: string,
   collectionIds: string[]
 ): Promise<ProductCollectionsResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   if (!Array.isArray(collectionIds) || !collectionIds.every((c) => UUID.test(c))) {
-    return { error: "Collection ID thik na." };
+    return { error: "Collection Invalid ID." };
   }
   const { supabase } = await requireAdmin();
 
@@ -36,14 +36,14 @@ export async function setProductCollections(
       .delete()
       .eq("product_id", productId)
       .in("collection_id", toRemove);
-    if (error) return { error: "Save hoy ni: " + error.message };
+    if (error) return { error: "Could not save: " + error.message };
   }
 
   if (toAdd.length > 0) {
     const { error } = await supabase
       .from("product_collections")
       .insert(toAdd.map((collection_id) => ({ product_id: productId, collection_id })));
-    if (error) return { error: "Save hoy ni: " + error.message };
+    if (error) return { error: "Could not save: " + error.message };
   }
 
   revalidatePath("/");

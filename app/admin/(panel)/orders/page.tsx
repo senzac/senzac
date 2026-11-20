@@ -77,11 +77,11 @@ export default async function AdminOrdersPage({
         <input
           name="q"
           defaultValue={q}
-          placeholder="Order ID, phone, naam"
+          placeholder="Order ID, phone, name"
           className="w-64 border border-line bg-white px-3 py-2 text-sm"
         />
         <select name="status" defaultValue={status} className={selectClass}>
-          <option value="">Shob status</option>
+          <option value="">All statuses</option>
           {Object.entries(STATUS_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -89,7 +89,7 @@ export default async function AdminOrdersPage({
           ))}
         </select>
         <select name="pay" defaultValue={pay} className={selectClass}>
-          <option value="">Shob payment</option>
+          <option value="">All payments</option>
           {Object.entries(PAYMENT_LABELS).map(([k, v]) => (
             <option key={k} value={k}>
               {v}
@@ -113,7 +113,7 @@ export default async function AdminOrdersPage({
       <p className="mb-3 text-sm text-muted">{total} order</p>
 
       {!orders || orders.length === 0 ? (
-        <p className="text-sm text-muted">Kono order pawa jay ni.</p>
+        <p className="text-sm text-muted">No orders found.</p>
       ) : (
         <div className="overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">

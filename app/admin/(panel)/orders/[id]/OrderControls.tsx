@@ -47,7 +47,7 @@ export default function OrderControls({
   }
 
   async function approve() {
-    if (!window.confirm("Payment verify kora hoyeche? Order Confirmed hobe.")) return;
+    if (!window.confirm("Have you verified this payment? The order will be marked Confirmed.")) return;
     setBusy(true);
     setError(null);
     await done(await approvePayment(orderId));
@@ -55,7 +55,7 @@ export default function OrderControls({
 
   async function reject() {
     const reason = window.prompt(
-      "Reject-er karon (optional). Order cancel hobe, stock ferot jabe:"
+      "Reason for rejecting (optional). The order will be cancelled and stock returned:"
     );
     if (reason === null) return;
     setBusy(true);
@@ -67,7 +67,7 @@ export default function OrderControls({
     if (!next) return;
     if (
       next === "cancelled" &&
-      !window.confirm("Order cancel korben? Stock ferot jabe.")
+      !window.confirm("Cancel this order? Stock will be returned.")
     ) {
       return;
     }
@@ -79,8 +79,8 @@ export default function OrderControls({
   if (closed) {
     return (
       <p className="text-sm text-muted">
-        Ei order {STATUS_LABELS[status]}. Stock ferot deya hoyeche, ar bodlano
-        jabe na.
+        This order is {STATUS_LABELS[status]}. Stock has been returned and the order cannot be changed.
+        
       </p>
     );
   }
@@ -89,9 +89,9 @@ export default function OrderControls({
     <div className="space-y-5">
       {needsVerify && (
         <div className="border border-line bg-white p-4">
-          <p className="mb-3 text-sm font-medium">Payment verify koro</p>
+          <p className="mb-3 text-sm font-medium">Verify payment</p>
           <p className="mb-3 text-xs text-muted">
-            bKash/Nagad app-e Transaction ID ar amount mililey Approve koro.
+            Approve only if the Transaction ID and amount match in your bKash/Nagad app.
           </p>
           <div className="flex gap-3">
             <button
@@ -115,14 +115,14 @@ export default function OrderControls({
       )}
 
       <div className="border border-line bg-white p-4">
-        <p className="mb-3 text-sm font-medium">Status bodlao</p>
+        <p className="mb-3 text-sm font-medium">Update status</p>
         <div className="space-y-3">
           <select
             value={next}
             onChange={(e) => setNext(e.target.value)}
             className="w-full border border-line bg-white px-3 py-2 text-sm"
           >
-            <option value="">Notun status select koro</option>
+            <option value="">Select a new status</option>
             {NEXT_STATUSES.filter((s) => s !== status).map((s) => (
               <option key={s} value={s}>
                 {STATUS_LABELS[s]}
@@ -133,7 +133,7 @@ export default function OrderControls({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={300}
-            placeholder="Note (optional, customer-ke dekhano jete pare)"
+            placeholder="Note (optional, may be shown to the customer)"
             className="w-full border border-line bg-white px-3 py-2 text-sm"
           />
           <button

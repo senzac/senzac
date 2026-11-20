@@ -21,18 +21,18 @@ export async function setColorImages(
   frontUrl: string,
   backUrl: string
 ): Promise<ColorImageResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   const c = String(color ?? "").trim();
-  if (!c || c.length > 40) return { error: "Color thik na." };
+  if (!c || c.length > 40) return { error: "Invalid color." };
   if (!imageOk(frontUrl) || !imageOk(backUrl)) {
-    return { error: "Image URL thik na." };
+    return { error: "Invalid image URL." };
   }
 
   const update: Record<string, string> = {};
   if (frontUrl) update.front_image_url = frontUrl;
   if (backUrl) update.back_image_url = backUrl;
   if (Object.keys(update).length === 0) {
-    return { error: "Kom-pokkhe ekta image dao." };
+    return { error: "Please add at least one image." };
   }
 
   const { supabase } = await requireAdmin();
@@ -42,7 +42,7 @@ export async function setColorImages(
     .eq("product_id", productId)
     .eq("color", c);
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath(`/admin/products/${productId}`);
   return { ok: true };
@@ -52,9 +52,9 @@ export async function clearColorImages(
   productId: string,
   color: string
 ): Promise<ColorImageResult> {
-  if (!UUID.test(productId)) return { error: "Product ID thik na." };
+  if (!UUID.test(productId)) return { error: "Invalid product ID." };
   const c = String(color ?? "").trim();
-  if (!c || c.length > 40) return { error: "Color thik na." };
+  if (!c || c.length > 40) return { error: "Invalid color." };
 
   const { supabase } = await requireAdmin();
   const { error } = await supabase
@@ -63,7 +63,7 @@ export async function clearColorImages(
     .eq("product_id", productId)
     .eq("color", c);
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath(`/admin/products/${productId}`);
   return { ok: true };

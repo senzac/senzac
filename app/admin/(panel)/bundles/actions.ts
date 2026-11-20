@@ -27,13 +27,13 @@ function parse(fd: FormData): Parsed {
   const nameInput = String(fd.get("name") ?? "").trim();
 
   if (!Number.isInteger(quantity) || quantity < 2 || quantity > 20) {
-    return { error: "Quantity 2 theke 20-er moddhe dao." };
+    return { error: "Quantity must be between 2 and 20." };
   }
   if (!Number.isFinite(total) || total < 0) {
-    return { error: "Total price thik moto dao." };
+    return { error: "Please enter a valid total price." };
   }
-  if (scope && !UUID.test(scope)) return { error: "Product thik na." };
-  if (nameInput.length > 60) return { error: "Naam 60 akkhor-er moddhe dao." };
+  if (scope && !UUID.test(scope)) return { error: "Invalid product." };
+  if (nameInput.length > 60) return { error: "Name must be 60 characters or fewer." };
 
   return {
     values: {
@@ -62,12 +62,12 @@ export async function createBundle(fd: FormData): Promise<BundleResult> {
       : dup.is("product_id", null);
     const { data } = await dup.limit(1);
     if (data && data.length > 0) {
-      return { error: "Ei quantity-r active offer already ache." };
+      return { error: "An active offer for this quantity already exists." };
     }
   }
 
   const { error } = await supabase.from("bundle_offers").insert(p.values);
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath("/admin/bundles");
   return { ok: true };
@@ -77,7 +77,7 @@ export async function updateBundle(
   id: string,
   fd: FormData
 ): Promise<BundleResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
   const p = parse(fd);
   if ("error" in p) return { error: p.error };
@@ -94,7 +94,7 @@ export async function updateBundle(
       : dup.is("product_id", null);
     const { data } = await dup.limit(1);
     if (data && data.length > 0) {
-      return { error: "Ei quantity-r active offer already ache." };
+      return { error: "An active offer for this quantity already exists." };
     }
   }
 
@@ -102,18 +102,18 @@ export async function updateBundle(
     .from("bundle_offers")
     .update(p.values)
     .eq("id", id);
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath("/admin/bundles");
   return { ok: true };
 }
 
 export async function deleteBundle(id: string): Promise<BundleResult> {
-  if (!UUID.test(id)) return { error: "ID thik na." };
+  if (!UUID.test(id)) return { error: "Invalid ID." };
   const { supabase } = await requireAdmin();
 
   const { error } = await supabase.from("bundle_offers").delete().eq("id", id);
-  if (error) return { error: "Delete hoy ni: " + error.message };
+  if (error) return { error: "Could not delete: " + error.message };
 
   revalidatePath("/admin/bundles");
   return { ok: true };

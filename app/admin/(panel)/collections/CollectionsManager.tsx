@@ -23,9 +23,9 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 async function uploadImage(file: File): Promise<string> {
   if (!ALLOWED.includes(file.type)) {
-    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+    throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
-  if (file.size > MAX_SIZE) throw new Error("Image 5MB-er choto hote hobe.");
+  if (file.size > MAX_SIZE) throw new Error("Image must be smaller than 5MB.");
 
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -35,7 +35,7 @@ async function uploadImage(file: File): Promise<string> {
   const { error } = await supabase.storage
     .from("product-images")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
-  if (error) throw new Error("Image upload hoy ni: " + error.message);
+  if (error) throw new Error("Image upload failed: " + error.message);
 
   return supabase.storage.from("product-images").getPublicUrl(path).data
     .publicUrl;
@@ -76,7 +76,7 @@ function CollectionForm({
       form.reset();
       onDone();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }
@@ -92,7 +92,7 @@ function CollectionForm({
       </h2>
 
       <div>
-        <label className="mb-1 block text-sm">Naam *</label>
+        <label className="mb-1 block text-sm">Name *</label>
         <input
           name="name"
           required
@@ -104,7 +104,7 @@ function CollectionForm({
 
       <div>
         <label className="mb-1 block text-sm">
-          Slug (URL-er naam, khali rakhle naam theke hobe)
+          Slug (URL name, generated from the name if left empty)
         </label>
         <input
           name="slug"
@@ -116,7 +116,7 @@ function CollectionForm({
 
       <div>
         <label className="mb-1 block text-sm">
-          Cover image {initial ? "(bodlate chaile notun dao)" : "(optional)"}
+          Cover image {initial ? "(upload a new one to replace)" : "(optional)"}
         </label>
         {initial?.image_url && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -140,7 +140,7 @@ function CollectionForm({
           type="checkbox"
           defaultChecked={initial ? initial.is_active : true}
         />
-        Active (homepage-e dekhabe)
+        Active (visible on the homepage)
       </label>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
@@ -189,7 +189,7 @@ export default function CollectionsManager({
   async function remove(c: CollectionItem) {
     if (
       !window.confirm(
-        `"${c.name}" delete korben? Product delete hobe na, shudhu collection theke soriye jabe.`
+        `"${c.name}" will be deleted. Products are not deleted, only removed from this collection. Continue?`
       )
     ) {
       return;
@@ -218,7 +218,7 @@ export default function CollectionsManager({
       {error && <p className="mb-3 text-sm text-red-600">{error}</p>}
 
       {collections.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono collection nei.</p>
+        <p className="text-sm text-muted">No collections yet.</p>
       ) : (
         <div className="max-w-3xl overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">
@@ -226,7 +226,7 @@ export default function CollectionsManager({
               <tr>
                 <th className="p-3">Order</th>
                 <th className="p-3">Image</th>
-                <th className="p-3">Naam</th>
+                <th className="p-3">Name</th>
                 <th className="p-3">Status</th>
                 <th className="p-3"></th>
               </tr>

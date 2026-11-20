@@ -35,35 +35,35 @@ export function cleanChart(chart: SizeChart): {
   error?: string;
 } {
   if (chart.unit !== "inch" && chart.unit !== "cm") {
-    return { error: "Unit thik na." };
+    return { error: "Invalid unit." };
   }
   if (!Array.isArray(chart.columns) || !Array.isArray(chart.rows)) {
-    return { error: "Chart thik na." };
+    return { error: "Invalid chart." };
   }
   if (chart.columns.length === 0) {
-    return { error: "Kom-pokkhe ekta column dao (jemon Chest)." };
+    return { error: "Please add at least one column (e.g. Chest)." };
   }
   if (chart.columns.length > 10 || chart.rows.length > 12) {
-    return { error: "Beshi column ba row dewa hoyeche." };
+    return { error: "Too many columns or rows." };
   }
 
   const columns = chart.columns.map((c) => String(c).trim());
   if (columns.some((c) => !c || c.length > 30)) {
-    return { error: "Protita column-er naam dao (30 akkhor porjonto)." };
+    return { error: "Every column needs a name (up to 30 characters)." };
   }
 
   const rows: ChartRow[] = [];
   for (const r of chart.rows) {
     const size = String(r.size).trim();
     if (!size || size.length > 10) {
-      return { error: "Protita row-e size dao (10 akkhor porjonto)." };
+      return { error: "Every row needs a size (up to 10 characters)." };
     }
     if (!Array.isArray(r.values) || r.values.length !== columns.length) {
-      return { error: "Row-er value column-er songe mile ni." };
+      return { error: "Row values do not match the columns." };
     }
     const values = r.values.map((v) => String(v).trim());
     if (values.some((v) => v.length > 20)) {
-      return { error: "Value 20 akkhor-er beshi hote parbe na." };
+      return { error: "Values can be at most 20 characters." };
     }
     rows.push({ size, values });
   }

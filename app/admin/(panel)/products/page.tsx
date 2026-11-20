@@ -27,7 +27,7 @@ export default async function AdminProducts() {
       </div>
 
       {!products || products.length === 0 ? (
-        <p className="text-sm text-muted">Ekhono kono product nei.</p>
+        <p className="text-sm text-muted">No products yet.</p>
       ) : (
         <div className="overflow-x-auto border border-line bg-white">
           <table className="w-full text-left text-sm">

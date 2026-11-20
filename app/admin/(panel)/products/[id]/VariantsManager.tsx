@@ -75,7 +75,7 @@ function VariantRow({
   }
 
   async function remove() {
-    if (!window.confirm(`${variant.size} / ${variant.color} delete korben?`)) {
+    if (!window.confirm(`${variant.size} / ${variant.color} will be deleted. Continue?`)) {
       return;
     }
     setBusy(true);
@@ -164,8 +164,8 @@ export default function VariantsManager({
     const size = sizeChoice === NEW ? customSize.trim() : sizeChoice;
     const color = colorChoice === NEW ? customColor.trim() : colorChoice;
 
-    if (!size) return setError("Size select ba add koro.");
-    if (!color) return setError("Color select ba add koro.");
+    if (!size) return setError("Please select or add a size.");
+    if (!color) return setError("Please select or add a color.");
 
     const fd = new FormData(form);
     fd.set("size", size);
@@ -192,7 +192,7 @@ export default function VariantsManager({
 
       {variants.length === 0 ? (
         <p className="mb-4 text-sm text-muted">
-          Ekhono kono variant nei. Niche theke add koro.
+          No variants yet. Add one below.
         </p>
       ) : (
         <div className="mb-6 overflow-x-auto border border-line bg-white">

@@ -10,10 +10,10 @@ const MAX_SIZE = 5 * 1024 * 1024;
 
 async function uploadImage(file: File, side: string): Promise<string> {
   if (!ALLOWED.includes(file.type)) {
-    throw new Error("Shudhu JPG, PNG ba WEBP image dao.");
+    throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
   if (file.size > MAX_SIZE) {
-    throw new Error("Image 5MB-er choto hote hobe.");
+    throw new Error("Image must be smaller than 5MB.");
   }
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
@@ -24,7 +24,7 @@ async function uploadImage(file: File, side: string): Promise<string> {
     .from("product-images")
     .upload(path, file, { contentType: file.type, cacheControl: "31536000" });
 
-  if (error) throw new Error("Image upload hoy ni: " + error.message);
+  if (error) throw new Error("Image upload failed: " + error.message);
 
   return supabase.storage.from("product-images").getPublicUrl(path).data
     .publicUrl;
@@ -80,14 +80,14 @@ export default function EditForm({ product }: { product: EditProduct }) {
       setSaved(true);
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Kichu ekta bhul hoyeche.");
+      setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
       setPending(false);
     }
   }
 
   async function onArchive() {
-    if (!window.confirm("Ei product archive korben? Shop theke soriye jabe.")) {
+    if (!window.confirm("Archive this product? It will be removed from the shop.")) {
       return;
     }
     await archiveProduct(product.id);
@@ -106,7 +106,7 @@ export default function EditForm({ product }: { product: EditProduct }) {
       </div>
 
       <div>
-        <label className="mb-1 block text-sm">Slug (URL-er naam)</label>
+        <label className="mb-1 block text-sm">Slug (URL name)</label>
         <input name="slug" defaultValue={product.slug} className={inputClass} />
       </div>
 
@@ -168,7 +168,7 @@ export default function EditForm({ product }: { product: EditProduct }) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="mb-1 block text-sm">
-            Front image (bodlate chaile notun dao)
+            Front image (upload a new one to replace)
           </label>
           {product.front_image_url && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -187,7 +187,7 @@ export default function EditForm({ product }: { product: EditProduct }) {
         </div>
         <div>
           <label className="mb-1 block text-sm">
-            Back image (bodlate chaile notun dao)
+            Back image (upload a new one to replace)
           </label>
           {product.back_image_url && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -213,7 +213,7 @@ export default function EditForm({ product }: { product: EditProduct }) {
             type="checkbox"
             defaultChecked={product.is_active}
           />
-          Active (shop-e dekhabe)
+          Active (visible in the shop)
         </label>
         <label className="flex items-center gap-2">
           <input
@@ -226,7 +226,7 @@ export default function EditForm({ product }: { product: EditProduct }) {
       </div>
 
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {saved && <p className="text-sm text-green-700">Save hoyeche.</p>}
+      {saved && <p className="text-sm text-green-700">Saved.</p>}
 
       <div className="flex items-center gap-4">
         <button

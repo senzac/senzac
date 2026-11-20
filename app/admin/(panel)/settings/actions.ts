@@ -13,7 +13,7 @@ function url(fd: FormData, key: string, label: string): string | { error: string
   const v = text(fd, key, 200);
   if (!v) return "";
   if (!/^https?:\/\/[^\s]+$/.test(v)) {
-    return { error: `${label} link http:// ba https:// diye shuru hote hobe.` };
+    return { error: `${label} link must start with http:// or https://.` };
   }
   return v;
 }
@@ -23,7 +23,7 @@ export async function saveSiteSettings(fd: FormData): Promise<SettingsResult> {
 
   const email = text(fd, "contact_email", 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: "Contact email thik na." };
+    return { error: "Invalid contact email." };
   }
 
   const social: Record<string, string> = {};
@@ -64,7 +64,7 @@ export async function saveSiteSettings(fd: FormData): Promise<SettingsResult> {
     { onConflict: "key" }
   );
 
-  if (error) return { error: "Save hoy ni: " + error.message };
+  if (error) return { error: "Could not save: " + error.message };
 
   revalidatePath("/", "layout");
   return { ok: true };
