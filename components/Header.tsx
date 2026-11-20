@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import CartLink from "@/components/CartLink";
+import MobileMenu from "@/components/MobileMenu";
 
 const iconProps = {
   width: 22,
@@ -48,58 +49,60 @@ const navLinks = [
 export default function Header() {
   return (
     <header className="border-b border-line bg-background">
-      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 py-4 md:px-8">
-        {/* Left: menu (desktop) */}
-        <nav className="hidden items-center gap-7 text-sm uppercase tracking-wider md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="hover:opacity-60"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="md:hidden" />
+      <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 py-3 md:px-8 md:py-4">
+        {/* Left: menu */}
+        <div>
+          <nav className="hidden items-center gap-7 text-sm uppercase tracking-wider md:flex">
+            {navLinks.map((link) => (
+              <Link key={link.href} href={link.href} className="hover:opacity-60">
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <MobileMenu />
+        </div>
 
         {/* Center: logo */}
-        <Link href="/" className="flex items-center gap-2" aria-label="SENZAC home">
+        <Link
+          href="/"
+          className="flex items-center gap-1.5 md:gap-2"
+          aria-label="SENZAC home"
+        >
           <Image
             src="/logo/icon-black.svg"
             alt=""
             width={34}
             height={34}
             priority
+            className="h-7 w-7 md:h-[34px] md:w-[34px]"
           />
-          <span className="font-brand text-3xl font-semibold uppercase tracking-[0.18em]">
+          <span className="font-brand text-2xl font-semibold uppercase tracking-[0.12em] md:text-3xl md:tracking-[0.18em]">
             SENZAC
           </span>
         </Link>
 
         {/* Right: icons */}
-        <div className="flex items-center justify-end gap-4 md:gap-5">
+        <div className="flex items-center justify-end gap-3 md:gap-5">
           <Link href="/search" aria-label="Search" className="hover:opacity-60">
             <SearchIcon />
           </Link>
-          <Link href="/account" aria-label="Account" className="hover:opacity-60">
+          <Link
+            href="/account"
+            aria-label="Account"
+            className="hidden hover:opacity-60 md:block"
+          >
             <UserIcon />
           </Link>
-          <Link href="/wishlist" aria-label="Wishlist" className="hover:opacity-60">
+          <Link
+            href="/wishlist"
+            aria-label="Wishlist"
+            className="hidden hover:opacity-60 md:block"
+          >
             <HeartIcon />
           </Link>
           <CartLink />
         </div>
       </div>
-
-      {/* Mobile menu row */}
-      <nav className="flex justify-center gap-7 border-t border-line py-2 text-xs uppercase tracking-wider md:hidden">
-        {navLinks.map((link) => (
-          <Link key={link.href} href={link.href}>
-            {link.label}
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

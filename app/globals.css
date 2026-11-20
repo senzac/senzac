@@ -18,6 +18,7 @@
 
 html {
   background: var(--background);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -25,4 +26,39 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* File upload: border-wala box + button */
+input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  cursor: pointer;
+  border: 1px dashed #a3a3a3;
+  background: #ffffff;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+input[type="file"]:hover {
+  border-color: var(--foreground);
+}
+
+input[type="file"]::file-selector-button {
+  margin-right: 0.875rem;
+  cursor: pointer;
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }

@@ -16,8 +16,8 @@ export default async function CollectionsSection() {
   const collections = data ?? [];
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 md:px-8">
-      <h2 className="mb-8 text-center font-brand text-3xl font-semibold uppercase tracking-[0.15em]">
+    <section className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-12">
+      <h2 className="mb-6 text-center font-brand text-2xl font-semibold uppercase tracking-[0.15em] md:mb-8 md:text-3xl">
         Collections
       </h2>
 
@@ -42,8 +42,8 @@ export default async function CollectionsSection() {
                   loading="lazy"
                 />
               )}
-              <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/60 to-transparent p-4">
-                <span className="font-brand text-2xl font-semibold uppercase tracking-[0.15em] text-white">
+              <div className="absolute inset-0 flex items-end justify-center bg-gradient-to-t from-black/60 to-transparent p-3 md:p-4">
+                <span className="text-center font-brand text-lg font-semibold uppercase tracking-[0.12em] text-white md:text-2xl md:tracking-[0.15em]">
                   {c.name}
                 </span>
               </div>

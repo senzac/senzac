@@ -28,9 +28,9 @@ export default async function Footer() {
   ].filter((x) => x.href);
 
   return (
-    <footer className="mt-20 border-t border-line bg-background">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-4 md:px-8">
-        <div>
+    <footer className="mt-12 border-t border-line bg-background md:mt-20">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-10 md:grid-cols-4 md:gap-10 md:px-8 md:py-12">
+        <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-2">
             <Image src="/logo/icon-black.svg" alt="" width={30} height={30} />
             <span className="font-brand text-2xl font-semibold uppercase tracking-[0.18em]">
@@ -53,7 +53,7 @@ export default async function Footer() {
           <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest">
             Company
           </h3>
-          <ul className="space-y-2 text-sm text-muted">
+          <ul className="space-y-3 text-sm text-muted">
             {infoLinks.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="hover:text-foreground">
@@ -68,7 +68,7 @@ export default async function Footer() {
           <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest">
             Policies
           </h3>
-          <ul className="space-y-2 text-sm text-muted">
+          <ul className="space-y-3 text-sm text-muted">
             {policyLinks.map((l) => (
               <li key={l.label}>
                 <Link href={l.href} className="hover:text-foreground">
@@ -84,7 +84,7 @@ export default async function Footer() {
             <h3 className="mb-4 text-xs font-semibold uppercase tracking-widest">
               Follow Us
             </h3>
-            <ul className="space-y-2 text-sm text-muted">
+            <ul className="space-y-3 text-sm text-muted">
               {socials.map((l) => (
                 <li key={l.label}>
                   <a

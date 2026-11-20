@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export type Slide = {
@@ -12,6 +12,7 @@ export type Slide = {
 export default function HeroSlider({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const touchX = useRef<number | null>(null);
   const count = slides.length;
 
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
@@ -26,11 +27,30 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
     return () => clearInterval(timer);
   }, [count, paused, next]);
 
+  function onTouchStart(e: React.TouchEvent) {
+    touchX.current = e.touches[0].clientX;
+    setPaused(true);
+  }
+
+  function onTouchEnd(e: React.TouchEvent) {
+    const start = touchX.current;
+    touchX.current = null;
+    setPaused(false);
+    if (start === null || count < 2) return;
+    const dx = e.changedTouches[0].clientX - start;
+    if (Math.abs(dx) > 40) {
+      if (dx < 0) next();
+      else prev();
+    }
+  }
+
   return (
     <section
       className="relative w-full overflow-hidden"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
       aria-label="Featured banners"
     >
       <div
@@ -45,6 +65,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               alt="SENZAC banner"
               className="aspect-[4/3] w-full object-cover md:aspect-[16/7]"
               loading={i === 0 ? "eager" : "lazy"}
+              draggable={false}
             />
           );
           return (
@@ -61,7 +82,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={prev}
             aria-label="Previous banner"
-            className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:left-6"
+            className="absolute left-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:left-6 md:flex"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 5l-7 7 7 7" />
@@ -71,7 +92,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={next}
             aria-label="Next banner"
-            className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:right-6"
+            className="absolute right-3 top-1/2 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white md:right-6 md:flex"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 5l7 7-7 7" />
