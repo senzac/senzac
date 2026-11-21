@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-store";
 import WishlistButton from "@/components/WishlistButton";
-import PaymentBadges from "@/components/PaymentBadges";
 
 export type ViewVariant = {
   id: string;
@@ -46,47 +45,51 @@ function sizeRank(s: string) {
   return i === -1 ? 99 : i;
 }
 
-function SizeChartTable({ chart }: { chart: unknown }) {
+type Chart = { unit: string; columns: string[]; rows: { size: string; values: string[] }[] };
+
+function readChart(chart: unknown): Chart | null {
   const c = chart as {
     unit?: string;
     columns?: unknown;
     rows?: unknown;
   } | null;
-
   if (
     !c ||
     !Array.isArray(c.columns) ||
     !Array.isArray(c.rows) ||
     c.rows.length === 0
   ) {
-    return <p className="text-sm text-muted">Size chart will be added soon.</p>;
+    return null;
   }
+  return {
+    unit: c.unit === "cm" ? "cm" : "inch",
+    columns: c.columns as string[],
+    rows: c.rows as { size: string; values: string[] }[],
+  };
+}
 
-  const columns = c.columns as string[];
-  const rows = c.rows as { size: string; values: string[] }[];
-
+function ChartTable({ chart }: { chart: Chart }) {
   return (
     <div className="overflow-x-auto">
-      <p className="mb-2 text-xs text-muted">
-        Measurements in {c.unit === "cm" ? "centimeters" : "inches"}
-      </p>
-      <table className="w-full text-left text-sm">
-        <thead className="border-b border-line text-xs uppercase text-muted">
-          <tr>
-            <th className="py-2 pr-4">Size</th>
-            {columns.map((col) => (
-              <th key={col} className="py-2 pr-4">
+      <table className="w-full text-center text-sm">
+        <thead>
+          <tr className="bg-[#8a8a8a] text-white">
+            <th className="px-3 py-3 text-left font-semibold">
+              In {chart.unit === "cm" ? "cm" : "Inches"}
+            </th>
+            {chart.columns.map((col) => (
+              <th key={col} className="px-3 py-3 font-semibold">
                 {col}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.size} className="border-b border-line last:border-0">
-              <td className="py-2 pr-4 font-medium">{r.size}</td>
+          {chart.rows.map((r) => (
+            <tr key={r.size} className="odd:bg-[#ececec]">
+              <td className="px-3 py-2.5 text-left">{r.size}</td>
               {r.values.map((v, i) => (
-                <td key={i} className="py-2 pr-4">
+                <td key={i} className="px-3 py-2.5 font-bold">
                   {v}
                 </td>
               ))}
@@ -94,6 +97,157 @@ function SizeChartTable({ chart }: { chart: unknown }) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+function TeeDiagram() {
+  return (
+    <svg
+      viewBox="0 0 240 200"
+      className="mx-auto w-full max-w-[240px]"
+      role="img"
+      aria-label="T-shirt measurement guide"
+    >
+      <defs>
+        <marker
+          id="tee-arrow"
+          viewBox="0 0 6 6"
+          refX="3"
+          refY="3"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M0 0 L6 3 L0 6 z" fill="#0a0a0a" />
+        </marker>
+      </defs>
+      <path
+        d="M78 22 L56 30 L16 62 L38 94 L58 80 L58 176 L182 176 L182 80 L202 94 L224 62 L184 30 L162 22 C156 38 138 44 120 44 C102 44 84 38 78 22 Z"
+        fill="#ffffff"
+        stroke="#0a0a0a"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      {/* Chest */}
+      <line
+        x1="62"
+        y1="108"
+        x2="178"
+        y2="108"
+        stroke="#0a0a0a"
+        strokeWidth="1"
+        markerStart="url(#tee-arrow)"
+        markerEnd="url(#tee-arrow)"
+      />
+      <text x="120" y="102" textAnchor="middle" fontSize="10" fill="#0a0a0a">
+        Chest
+      </text>
+      {/* Length */}
+      <line
+        x1="84"
+        y1="48"
+        x2="84"
+        y2="172"
+        stroke="#0a0a0a"
+        strokeWidth="1"
+        markerStart="url(#tee-arrow)"
+        markerEnd="url(#tee-arrow)"
+      />
+      <text
+        transform="translate(78 112) rotate(-90)"
+        textAnchor="middle"
+        fontSize="10"
+        fill="#0a0a0a"
+      >
+        Length
+      </text>
+      {/* Sleeve */}
+      <line
+        x1="190"
+        y1="22"
+        x2="228"
+        y2="54"
+        stroke="#0a0a0a"
+        strokeWidth="1"
+        markerStart="url(#tee-arrow)"
+        markerEnd="url(#tee-arrow)"
+      />
+      <text
+        transform="translate(214 30) rotate(40)"
+        textAnchor="middle"
+        fontSize="10"
+        fill="#0a0a0a"
+      >
+        Sleeve
+      </text>
+    </svg>
+  );
+}
+
+function SizeGuideModal({
+  chart,
+  onClose,
+}: {
+  chart: Chart;
+  onClose: () => void;
+}) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="fade-in fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center md:p-6"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Size chart"
+    >
+      <div
+        className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto bg-white p-5 md:p-8"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close size chart"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+
+        <h2 className="mb-1 text-center text-lg font-semibold uppercase tracking-[0.12em]">
+          Size chart
+        </h2>
+        <p className="mb-6 text-center text-xs text-muted">
+          Measurements in {chart.unit === "cm" ? "centimeters" : "inches"}.
+          Slight differences may occur.
+        </p>
+
+        <div className="grid items-center gap-6 md:grid-cols-[220px_1fr]">
+          <TeeDiagram />
+          <ChartTable chart={chart} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -118,6 +272,24 @@ function Accordion({
   );
 }
 
+function Check() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  );
+}
+
 export default function ProductView({
   product,
   variants,
@@ -130,6 +302,8 @@ export default function ProductView({
   const router = useRouter();
   const cart = useCart();
 
+  const chart = readChart(product.size_chart);
+
   const colors = Array.from(new Set(variants.map((v) => v.color)));
   const initial = variants.find((v) => v.stock > 0) ?? variants[0];
 
@@ -139,6 +313,7 @@ export default function ProductView({
   const [side, setSide] = useState<"front" | "back">("front");
   const [added, setAdded] = useState(false);
   const [showBar, setShowBar] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const buttonsRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
@@ -237,8 +412,8 @@ export default function ProductView({
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
-      <nav className="mb-5 text-[11px] uppercase tracking-[0.18em] text-muted">
+    <div className="mx-auto max-w-7xl px-4 py-5 md:px-8 md:py-8">
+      <nav className="mb-4 text-[11px] uppercase tracking-[0.18em] text-muted">
         <Link href="/" className="hover:text-foreground">
           Home
         </Link>{" "}
@@ -249,11 +424,11 @@ export default function ProductView({
         / <span className="text-foreground">{product.name}</span>
       </nav>
 
-      <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:gap-14">
+      <div className="grid gap-8 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:items-start md:gap-12">
         {/* Gallery */}
-        <div className="flex flex-col gap-3 md:flex-row-reverse">
+        <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-center md:gap-4">
           <div
-            className="relative aspect-[3/4] w-full overflow-hidden bg-line"
+            className="relative aspect-[3/4] w-full overflow-hidden bg-line md:h-[min(78vh,720px)] md:w-auto md:shrink-0"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
           >
@@ -303,7 +478,7 @@ export default function ProductView({
                   type="button"
                   onClick={() => setSide(img.key)}
                   aria-label={`Show ${img.key}`}
-                  className={`h-24 w-20 overflow-hidden border transition-colors ${
+                  className={`h-20 w-16 overflow-hidden border transition-colors md:h-24 md:w-20 ${
                     activeKey === img.key ? "border-foreground" : "border-line"
                   }`}
                 >
@@ -320,12 +495,12 @@ export default function ProductView({
         </div>
 
         {/* Details */}
-        <div className="md:sticky md:top-6 md:self-start">
+        <div>
           <h1 className="text-xl font-medium uppercase tracking-[0.1em] md:text-2xl">
             {product.name}
           </h1>
 
-          <p className="mt-3 text-lg">
+          <p className="mt-2 text-lg">
             {hasDiscount ? (
               <>
                 <span className="mr-3 text-muted line-through">
@@ -338,7 +513,7 @@ export default function ProductView({
             )}
           </p>
 
-          <div className="mt-5 border-t border-foreground" />
+          <div className="mt-4 border-t border-foreground" />
 
           {variants.length === 0 ? (
             <p className="mt-8 text-sm uppercase tracking-wider text-muted">
@@ -347,8 +522,8 @@ export default function ProductView({
           ) : (
             <>
               {/* Color */}
-              <div className="mt-6">
-                <p className="mb-3 text-[11px] uppercase tracking-[0.2em]">
+              <div className="mt-5">
+                <p className="mb-2.5 text-[11px] uppercase tracking-[0.2em]">
                   Color: <span className="text-muted">{color}</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -357,7 +532,7 @@ export default function ProductView({
                       key={c}
                       type="button"
                       onClick={() => selectColor(c)}
-                      className={`border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
+                      className={`border px-3.5 py-1.5 text-xs uppercase tracking-wider transition-colors ${
                         c === color
                           ? "border-foreground bg-foreground text-background"
                           : "border-line hover:border-foreground"
@@ -370,10 +545,21 @@ export default function ProductView({
               </div>
 
               {/* Size */}
-              <div className="mt-6">
-                <p className="mb-3 text-[11px] uppercase tracking-[0.2em]">
-                  Size: <span className="text-muted">{size}</span>
-                </p>
+              <div className="mt-5">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <p className="text-[11px] uppercase tracking-[0.2em]">
+                    Size: <span className="text-muted">{size}</span>
+                  </p>
+                  {chart && (
+                    <button
+                      type="button"
+                      onClick={() => setGuideOpen(true)}
+                      className="link-underline text-[11px] uppercase tracking-[0.2em]"
+                    >
+                      Size guide
+                    </button>
+                  )}
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {sizes.map((s) => (
                     <button
@@ -384,7 +570,7 @@ export default function ProductView({
                         setQty(1);
                         setAdded(false);
                       }}
-                      className={`min-w-12 border px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
+                      className={`min-w-11 border px-3.5 py-1.5 text-xs uppercase tracking-wider transition-colors ${
                         s === size
                           ? "border-foreground bg-foreground text-background"
                           : "border-line hover:border-foreground"
@@ -396,22 +582,17 @@ export default function ProductView({
                 </div>
               </div>
 
-              {/* Stock status */}
-              <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.2em]">
-                {!variant
-                  ? "This combination is not available"
-                  : inStock
-                  ? variant.stock <= 5
-                    ? `Only ${variant.stock} left`
-                    : "In stock"
-                  : "Sold Out"}
-              </p>
-
-              {/* Quantity */}
-              <div className="mt-5 flex items-center gap-4">
-                <span className="text-[11px] uppercase tracking-[0.2em]">
-                  Quantity
-                </span>
+              {/* Stock + Quantity */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] font-medium uppercase tracking-[0.2em]">
+                  {!variant
+                    ? "Not available"
+                    : inStock
+                    ? variant.stock <= 5
+                      ? `Only ${variant.stock} left`
+                      : "In stock"
+                    : "Sold Out"}
+                </p>
                 <div className="flex items-center border border-line">
                   <button
                     type="button"
@@ -420,12 +601,12 @@ export default function ProductView({
                       setAdded(false);
                     }}
                     disabled={!inStock}
-                    className="h-10 w-10 text-lg disabled:opacity-40"
+                    className="h-9 w-9 text-lg disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
                     &minus;
                   </button>
-                  <span className="w-10 text-center text-sm">{qty}</span>
+                  <span className="w-9 text-center text-sm">{qty}</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -433,7 +614,7 @@ export default function ProductView({
                       setAdded(false);
                     }}
                     disabled={!inStock}
-                    className="h-10 w-10 text-lg disabled:opacity-40"
+                    className="h-9 w-9 text-lg disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
                     +
@@ -445,20 +626,20 @@ export default function ProductView({
 
           {/* Bundle offers */}
           {bundles.length > 0 && (
-            <div className="mt-6 border border-line bg-white p-4">
-              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em]">
+            <div className="mt-5 border border-line bg-white p-3">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em]">
                 Bundle offers
               </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div className="grid grid-cols-3 gap-2">
                 {bundles.map((b) => (
                   <div
                     key={b.id}
-                    className="border border-line px-3 py-2 text-center"
+                    className="border border-line px-2 py-1.5 text-center"
                   >
                     <p className="text-[10px] uppercase tracking-[0.18em] text-muted">
                       Buy {b.quantity}
                     </p>
-                    <p className="mt-1 text-sm font-semibold">
+                    <p className="mt-0.5 text-sm font-semibold">
                       {taka(b.total_price)}
                     </p>
                   </div>
@@ -468,7 +649,7 @@ export default function ProductView({
           )}
 
           {/* Buttons */}
-          <div ref={buttonsRef} className="mt-6 space-y-3">
+          <div ref={buttonsRef} className="mt-5 space-y-2.5">
             <button
               type="button"
               onClick={addToCart}
@@ -497,18 +678,18 @@ export default function ProductView({
             )}
           </div>
 
-          {/* Trust */}
-          <div className="mt-6 space-y-4 border-t border-line pt-5">
-            <PaymentBadges label="Pay with" size="sm" />
-            <ul className="space-y-1.5 text-xs text-muted">
-              <li>Cash on Delivery available</li>
-              <li>Delivery all over Bangladesh</li>
-              <li>Track your order anytime</li>
-            </ul>
-          </div>
+          {/* Small trust notes */}
+          <ul className="mt-5 space-y-1.5 border-t border-line pt-4 text-[11px] uppercase tracking-[0.14em] text-muted">
+            <li className="flex items-center gap-2">
+              <Check /> Cash on Delivery, bKash &amp; Nagad
+            </li>
+            <li className="flex items-center gap-2">
+              <Check /> Delivery all over Bangladesh
+            </li>
+          </ul>
 
           {/* Info sections */}
-          <div className="mt-8 border-t border-line">
+          <div className="mt-6 border-t border-line">
             <Accordion title="Product Details">
               {product.description ? (
                 <p className="whitespace-pre-line">{product.description}</p>
@@ -517,10 +698,28 @@ export default function ProductView({
               )}
             </Accordion>
             <Accordion title="Size & Fit">
-              <p>Please check the Size Chart for exact measurements.</p>
+              <p>
+                Please check the size chart for exact measurements.
+                {chart && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      onClick={() => setGuideOpen(true)}
+                      className="underline"
+                    >
+                      Open size guide
+                    </button>
+                  </>
+                )}
+              </p>
             </Accordion>
             <Accordion title="Size Chart">
-              <SizeChartTable chart={product.size_chart} />
+              {chart ? (
+                <ChartTable chart={chart} />
+              ) : (
+                <p>Size chart will be added soon.</p>
+              )}
             </Accordion>
             <Accordion title="Shipping Information">
               <p>
@@ -544,6 +743,10 @@ export default function ProductView({
           </div>
         </div>
       </div>
+
+      {guideOpen && chart && (
+        <SizeGuideModal chart={chart} onClose={() => setGuideOpen(false)} />
+      )}
 
       {/* Mobile sticky bar */}
       <div

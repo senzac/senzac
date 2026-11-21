@@ -14,6 +14,7 @@ export type CollectionItem = {
   id: string;
   name: string;
   slug: string;
+  description: string | null;
   image_url: string | null;
   is_active: boolean;
 };
@@ -104,6 +105,19 @@ function CollectionForm({
 
       <div>
         <label className="mb-1 block text-sm">
+          Short text (shown on the collection tile)
+        </label>
+        <input
+          name="description"
+          maxLength={120}
+          defaultValue={initial?.description ?? ""}
+          placeholder="Stand Out"
+          className={inputClass}
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm">
           Slug (URL name, generated from the name if left empty)
         </label>
         <input
@@ -130,7 +144,6 @@ function CollectionForm({
           name="image"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className="text-sm"
         />
       </div>
 
@@ -270,6 +283,9 @@ export default function CollectionsManager({
                   </td>
                   <td className="p-3">
                     <p className="font-medium">{c.name}</p>
+                    {c.description && (
+                      <p className="text-xs text-muted">{c.description}</p>
+                    )}
                     <p className="text-xs text-muted">/{c.slug}</p>
                   </td>
                   <td className="p-3">{c.is_active ? "Active" : "Hidden"}</td>

@@ -1,21 +1,48 @@
-import { Suspense } from "react";
-import AnnouncementBar from "@/components/AnnouncementBar";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import type { Metadata } from "next";
+import { Inter, Saira_Extra_Condensed } from "next/font/google";
+import "./globals.css";
 
-export default function ShopLayout({
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+});
+
+const saira = Saira_Extra_Condensed({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-saira",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
+  title: {
+    default: "SENZAC",
+    template: "%s | SENZAC",
+  },
+  description: "SENZAC - Premium streetwear T-shirts from Bangladesh",
+  icons: {
+    icon: "/logo/icon-white-on-black.svg",
+  },
+  openGraph: {
+    siteName: "SENZAC",
+    type: "website",
+  },
+};
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div id="top" className="flex min-h-screen flex-col">
-      <AnnouncementBar />
-      <Header />
-      <div className="flex-1">{children}</div>
-      <Suspense fallback={<div className="mt-20 h-40" />}>
-        <Footer />
-      </Suspense>
-    </div>
+    <html
+      lang="en"
+      className={`${inter.variable} ${saira.variable}`}
+      suppressHydrationWarning
+    >
+      <body>{children}</body>
+    </html>
   );
 }

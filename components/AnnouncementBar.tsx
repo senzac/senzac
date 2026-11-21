@@ -5,7 +5,7 @@ export default function AnnouncementBar() {
 
   return (
     <div className="marquee overflow-hidden bg-foreground text-background">
-      <div className="marquee-track py-2 text-[10px] uppercase tracking-[0.22em] md:text-[11px]">
+      <div className="marquee-track py-1.5 text-[10px] uppercase tracking-[0.22em]">
         {items.map((t, i) => (
           <span
             key={i}

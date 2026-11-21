@@ -3,51 +3,23 @@
 const USE_LOGO_FILES = false;
 
 const BADGES = [
-  { id: "bkash", label: "bKash", bg: "#E2136E", logo: "/payment/bkash.svg" },
-  {
-    id: "nagad",
-    label: "Nagad",
-    bg: "linear-gradient(135deg, #F58220, #ED1C24)",
-    logo: "/payment/nagad.svg",
-  },
-  { id: "cod", label: "Cash on Delivery", bg: "#0a0a0a", logo: "/payment/cod.svg" },
+  { id: "bkash", label: "bKash", dot: "#E2136E", logo: "/payment/bkash.svg" },
+  { id: "nagad", label: "Nagad", dot: "#F26522", logo: "/payment/nagad.svg" },
+  { id: "cod", label: "Cash on Delivery", dot: "#0a0a0a", logo: "/payment/cod.svg" },
 ];
-
-function CashIcon() {
-  return (
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <rect x="2" y="6" width="20" height="12" rx="1" />
-      <circle cx="12" cy="12" r="2.5" />
-      <path d="M6 12h.01M18 12h.01" />
-    </svg>
-  );
-}
 
 export default function PaymentBadges({
   label,
   className = "",
-  size = "md",
 }: {
   label?: string;
   className?: string;
   size?: "sm" | "md";
 }) {
-  const pad = size === "sm" ? "px-2 py-1 text-[10px]" : "px-3 py-1.5 text-[11px]";
-
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       {label && (
-        <span className="mr-1 text-[11px] uppercase tracking-[0.18em] text-muted">
+        <span className="mr-1 text-[10px] uppercase tracking-[0.2em] text-muted">
           {label}
         </span>
       )}
@@ -58,15 +30,17 @@ export default function PaymentBadges({
             key={b.id}
             src={b.logo}
             alt={b.label}
-            className="h-7 w-auto border border-line bg-white px-2 py-1"
+            className="h-6 w-auto border border-line bg-white px-1.5 py-0.5"
           />
         ) : (
           <span
             key={b.id}
-            className={`inline-flex items-center gap-1.5 font-bold tracking-wide text-white ${pad}`}
-            style={{ background: b.bg }}
+            className="inline-flex items-center gap-1.5 border border-line bg-white px-2 py-1 text-[10px] uppercase tracking-[0.12em]"
           >
-            {b.id === "cod" && <CashIcon />}
+            <span
+              className="h-1.5 w-1.5 rounded-full"
+              style={{ background: b.dot }}
+            />
             {b.label}
           </span>
         )

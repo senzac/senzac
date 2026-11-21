@@ -24,6 +24,7 @@ function imageOk(url: string) {
 
 function refresh() {
   revalidatePath("/");
+  revalidatePath("/collections");
   revalidatePath("/admin/collections");
 }
 
@@ -34,6 +35,7 @@ export async function createCollection(
 
   const name = String(formData.get("name") ?? "").trim();
   const slug = slugify(String(formData.get("slug") ?? "").trim() || name);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 120);
   const image = String(formData.get("image_url") ?? "");
 
   if (!name) return { error: "Please enter the collection name." };
@@ -50,6 +52,7 @@ export async function createCollection(
   const { error } = await supabase.from("collections").insert({
     name,
     slug,
+    description: description || null,
     image_url: image || null,
     is_active: formData.get("is_active") === "on",
     sort_order: next,
@@ -73,6 +76,7 @@ export async function updateCollection(
 
   const name = String(formData.get("name") ?? "").trim();
   const slug = slugify(String(formData.get("slug") ?? "").trim() || name);
+  const description = String(formData.get("description") ?? "").trim().slice(0, 120);
   const image = String(formData.get("image_url") ?? "");
 
   if (!name) return { error: "Please enter the collection name." };
@@ -82,6 +86,7 @@ export async function updateCollection(
   const update: Record<string, unknown> = {
     name,
     slug,
+    description: description || null,
     is_active: formData.get("is_active") === "on",
   };
   if (image) update.image_url = image;
