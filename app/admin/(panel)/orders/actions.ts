@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/admin";
 import { notifyOrderStatus } from "@/lib/order-emails";
 import { notifyRestockForOrder } from "@/lib/stock-notify";
 
-export type OrderResult = { error?: string; ok?: boolean };
+export type OrderResult = { error?: string; ok?: boolean; deleted?: number };
 
 type Kind = "payment_approved" | "payment_rejected" | "status";
 
@@ -91,4 +91,37 @@ export async function rejectPayment(
     "rejected",
     "payment_rejected"
   );
+}
+
+// Ekta order puro muche fela
+export async function deleteOrder(orderId: string): Promise<OrderResult> {
+  if (!UUID.test(orderId)) return { error: "Invalid order ID." };
+  const { supabase } = await requireAdmin();
+
+  const { error } = await supabase.rpc("admin_delete_order", {
+    p_order_id: orderId,
+  });
+  if (error) return { error: "Could not delete: " + error.message };
+
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+// Shob order muche fela (test data)
+export async function clearAllOrders(confirm: string): Promise<OrderResult> {
+  const { supabase } = await requireAdmin();
+
+  const { data, error } = await supabase.rpc("admin_clear_orders", {
+    p_confirm: confirm,
+  });
+  if (error) {
+    if (error.message.includes("NOT_CONFIRMED")) {
+      return { error: "Confirmation text did not match." };
+    }
+    return { error: "Could not clear orders: " + error.message };
+  }
+
+  revalidatePath("/admin", "layout");
+  const deleted = Number((data as { orders_deleted?: number } | null)?.orders_deleted ?? 0);
+  return { ok: true, deleted };
 }

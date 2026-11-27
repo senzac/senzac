@@ -1,3 +1,4 @@
+import "./admin.css";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
@@ -29,9 +30,11 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
   if (profile?.role !== "admin") redirect("/admin/login");
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="admin-ui min-h-screen md:flex">
       <AdminNav email={user.email ?? ""} />
-      <main className="min-w-0 flex-1 p-4 md:p-8">{children}</main>
+      <main className="min-w-0 flex-1 p-4 md:p-8">
+        <div className="mx-auto max-w-6xl">{children}</div>
+      </main>
     </div>
   );
 }

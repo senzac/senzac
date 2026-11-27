@@ -1,8 +1,5 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 import CartLink from "@/components/CartLink";
 import MobileMenu from "@/components/MobileMenu";
 
@@ -50,20 +47,10 @@ const navLinks = [
 ];
 
 export default function Header() {
-  const pathname = usePathname();
-  // Homepage-e header banner-er upor glass hoye boshe
-  const overlay = pathname === "/";
-
   return (
-    <div className={overlay ? "relative z-30 h-0" : ""}>
-      <header
-        className={
-          overlay
-            ? "absolute inset-x-0 top-0 border-b border-white/15 bg-black/25 text-white backdrop-blur-md"
-            : "border-b border-line bg-background"
-        }
-      >
-        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 py-2.5 md:px-8 md:py-3.5">
+    <div className="sticky top-0 z-40 h-14 md:h-16">
+      <header className="h-full border-b border-white/10 bg-foreground/95 text-white">
+        <div className="mx-auto grid h-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 md:px-8">
           {/* Left */}
           <div>
             <nav className="hidden items-center gap-8 text-[12px] uppercase tracking-[0.18em] md:flex">
@@ -83,7 +70,7 @@ export default function Header() {
             aria-label="SENZAC home"
           >
             <Image
-              src={overlay ? "/logo/icon-white.svg" : "/logo/icon-black.svg"}
+              src="/logo/icon-white.svg"
               alt=""
               width={30}
               height={30}

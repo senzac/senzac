@@ -1,0 +1,68 @@
+/* Admin: Edit / Save / Delete / View ekhon button-er moto */
+.admin-ui button.underline,
+.admin-ui td a.underline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--foreground);
+  padding: 0.4rem 0.9rem;
+  font-size: 0.7rem;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.admin-ui button.underline:hover:not(:disabled),
+.admin-ui td a.underline:hover {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: #ffffff;
+  opacity: 1;
+}
+
+.admin-ui button.underline.text-red-600 {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.admin-ui button.underline.text-red-600:hover:not(:disabled) {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.admin-ui button:disabled {
+  cursor: not-allowed;
+}
+
+/* Table */
+.admin-ui table thead {
+  background: #f5f5f5;
+}
+
+.admin-ui table tbody tr {
+  transition: background-color 0.15s;
+}
+
+.admin-ui table tbody tr:hover {
+  background: #fafafa;
+}
+
+.admin-ui td.space-x-3 {
+  white-space: nowrap;
+}
+
+.admin-ui input:focus,
+.admin-ui select:focus,
+.admin-ui textarea:focus {
+  outline: none;
+  border-color: var(--foreground);
+}

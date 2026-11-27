@@ -6,6 +6,7 @@ import Link from "next/link";
 export type Slide = {
   id: string;
   imageUrl: string;
+  mobileUrl: string | null;
   href: string | null;
 };
 
@@ -15,6 +16,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
   const [playing, setPlaying] = useState(true);
   const touchX = useRef<number | null>(null);
   const count = slides.length;
+
+  // Shob banner-er mobile chhobi thakle phone-e lomba (4:5), na hole 4:3
+  const allMobile = slides.every((s) => !!s.mobileUrl);
 
   const next = useCallback(() => setIndex((i) => (i + 1) % count), [count]);
   const prev = useCallback(
@@ -45,7 +49,9 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
 
   return (
     <section
-      className="relative aspect-[4/3] w-full overflow-hidden bg-foreground md:aspect-[16/7]"
+      className={`relative w-full overflow-hidden bg-foreground md:aspect-[16/7] ${
+        allMobile ? "aspect-[4/5]" : "aspect-[4/3]"
+      }`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       onTouchStart={onTouchStart}
@@ -62,18 +68,23 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               active ? "z-10 opacity-100" : "z-0 opacity-0"
             }`}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={slide.imageUrl}
-              alt="SENZAC banner"
-              className={`h-full w-full object-cover ease-out ${
-                active
-                  ? "scale-[1.07] duration-[9000ms] transition-transform"
-                  : "scale-100 duration-1000 transition-transform"
-              }`}
-              loading={i === 0 ? "eager" : "lazy"}
-              draggable={false}
-            />
+            <picture>
+              {slide.mobileUrl && (
+                <source media="(max-width: 767px)" srcSet={slide.mobileUrl} />
+              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.imageUrl}
+                alt="SENZAC banner"
+                className={`h-full w-full object-cover ease-out ${
+                  active
+                    ? "scale-[1.05] duration-[9000ms] transition-transform"
+                    : "scale-100 duration-1000 transition-transform"
+                }`}
+                loading={i === 0 ? "eager" : "lazy"}
+                draggable={false}
+              />
+            </picture>
             {slide.href && active && (
               <Link
                 href={slide.href}

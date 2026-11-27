@@ -62,7 +62,9 @@ export async function createBanner(fd: FormData): Promise<BannerResult> {
   const { supabase } = await requireAdmin();
 
   const image = String(fd.get("image_url") ?? "");
-  if (!image || !imageOk(image)) return { error: "Please add a banner image." };
+  const mobile = String(fd.get("mobile_image_url") ?? "");
+  if (!image || !imageOk(image)) return { error: "Please add a desktop banner image." };
+  if (mobile && !imageOk(mobile)) return { error: "Invalid mobile image." };
 
   const link = await parseLink(supabase, fd);
   if ("error" in link) return { error: link.error };
@@ -76,6 +78,7 @@ export async function createBanner(fd: FormData): Promise<BannerResult> {
 
   const { error } = await supabase.from("banners").insert({
     image_url: image,
+    mobile_image_url: mobile || null,
     link_type: link.link_type,
     link_id: link.link_id,
     is_active: fd.get("is_active") === "on",
@@ -98,11 +101,15 @@ export async function updateBanner(
   if ("error" in link) return { error: link.error };
 
   const newImage = String(fd.get("image_url") ?? "");
+  const newMobile = String(fd.get("mobile_image_url") ?? "");
+  const removeMobile = fd.get("remove_mobile") === "on";
+
   if (newImage && !imageOk(newImage)) return { error: "Invalid image URL." };
+  if (newMobile && !imageOk(newMobile)) return { error: "Invalid mobile image." };
 
   const { data: old } = await supabase
     .from("banners")
-    .select("image_url")
+    .select("image_url, mobile_image_url")
     .eq("id", id)
     .maybeSingle();
 
@@ -112,12 +119,19 @@ export async function updateBanner(
     is_active: fd.get("is_active") === "on",
   };
   if (newImage) update.image_url = newImage;
+  if (newMobile) update.mobile_image_url = newMobile;
+  else if (removeMobile) update.mobile_image_url = null;
 
   const { error } = await supabase.from("banners").update(update).eq("id", id);
   if (error) return { error: "Could not save: " + error.message };
 
   if (newImage && old?.image_url && old.image_url !== newImage) {
     await removeFile(supabase, old.image_url as string);
+  }
+  if ((newMobile || removeMobile) && old?.mobile_image_url) {
+    if (old.mobile_image_url !== newMobile) {
+      await removeFile(supabase, old.mobile_image_url as string);
+    }
   }
 
   refresh();
@@ -164,7 +178,7 @@ export async function deleteBanner(id: string): Promise<BannerResult> {
 
   const { data: old } = await supabase
     .from("banners")
-    .select("image_url")
+    .select("image_url, mobile_image_url")
     .eq("id", id)
     .maybeSingle();
 
@@ -172,6 +186,7 @@ export async function deleteBanner(id: string): Promise<BannerResult> {
   if (error) return { error: "Could not delete: " + error.message };
 
   await removeFile(supabase, (old?.image_url as string | null) ?? null);
+  await removeFile(supabase, (old?.mobile_image_url as string | null) ?? null);
 
   refresh();
   return { ok: true };

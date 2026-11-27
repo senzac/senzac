@@ -13,6 +13,7 @@ import {
 export type BannerItem = {
   id: string;
   image_url: string;
+  mobile_image_url: string | null;
   link_type: "none" | "collection" | "product";
   link_id: string | null;
   is_active: boolean;
@@ -23,15 +24,48 @@ type Option = { id: string; name: string };
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024;
 
-async function uploadImage(file: File): Promise<string> {
-  if (!ALLOWED.includes(file.type)) {
+// Chhobi chhoto kore WebP-te convert (druto load hoy)
+async function optimize(file: File, maxWidth: number): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxWidth / bitmap.width);
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/webp", 0.86)
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", {
+      type: "image/webp",
+    });
+  } catch {
+    return file;
+  }
+}
+
+async function uploadImage(
+  original: File,
+  kind: "desktop" | "mobile",
+  maxWidth: number
+): Promise<string> {
+  if (!ALLOWED.includes(original.type)) {
     throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
+  const file = await optimize(original, maxWidth);
   if (file.size > MAX_SIZE) throw new Error("Image must be smaller than 5MB.");
 
   const ext =
     file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
-  const path = `banners/${crypto.randomUUID()}.${ext}`;
+  const path = `banners/${crypto.randomUUID()}-${kind}.${ext}`;
 
   const supabase = createClient();
   const { error } = await supabase.storage
@@ -73,11 +107,20 @@ function BannerForm({
 
     try {
       const fd = new FormData(form);
-      const file = fd.get("image") as File;
+      const desktop = fd.get("image") as File;
+      const mobile = fd.get("mobile_image") as File;
       fd.delete("image");
+      fd.delete("mobile_image");
 
-      if (file?.size) fd.set("image_url", await uploadImage(file));
-      else if (!initial) throw new Error("Please add a banner image.");
+      if (desktop?.size) {
+        fd.set("image_url", await uploadImage(desktop, "desktop", 2400));
+      } else if (!initial) {
+        throw new Error("Please add a desktop banner image.");
+      }
+
+      if (mobile?.size) {
+        fd.set("mobile_image_url", await uploadImage(mobile, "mobile", 1400));
+      }
 
       const res = initial
         ? await updateBanner(initial.id, fd)
@@ -97,15 +140,15 @@ function BannerForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="mb-10 max-w-xl space-y-4 border border-line bg-white p-5"
+      className="mb-10 max-w-xl space-y-5 border border-line bg-white p-5"
     >
       <h2 className="text-lg font-semibold">
         {initial ? "Edit banner" : "New banner"}
       </h2>
 
       <div>
-        <label className="mb-1 block text-sm">
-          Banner image {initial ? "(upload a new one to replace)" : "*"}
+        <label className="mb-1 block text-sm font-medium">
+          Desktop banner {initial ? "(upload a new one to replace)" : "*"}
         </label>
         {initial && (
           // eslint-disable-next-line @next/next/no-img-element
@@ -119,10 +162,39 @@ function BannerForm({
           name="image"
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          className="text-sm"
         />
         <p className="mt-1 text-xs text-muted">
-          Recommended size: 1920 x 840 px (wide). It is best not to put text inside the image.
+          Size: <strong>1920 x 840 px</strong> (wide, 16:7). Shown on laptop and PC.
+        </p>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium">
+          Mobile banner (optional)
+        </label>
+        {initial?.mobile_image_url && (
+          <div className="mb-2 flex items-end gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={initial.mobile_image_url}
+              alt=""
+              className="h-28 w-[90px] object-cover"
+            />
+            <label className="flex items-center gap-2 text-xs">
+              <input name="remove_mobile" type="checkbox" />
+              Remove mobile banner
+            </label>
+          </div>
+        )}
+        <input
+          name="mobile_image"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+        />
+        <p className="mt-1 text-xs text-muted">
+          Size: <strong>1080 x 1350 px</strong> (tall, 4:5). Shown on phones. If
+          every banner has a mobile image, the phone slider becomes tall. Keep the
+          important part in the middle.
         </p>
       </div>
 
@@ -278,14 +350,28 @@ export default function BannersManager({
                 </button>
               </div>
 
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={b.image_url}
-                alt=""
-                className="h-20 w-44 object-cover"
-              />
+              <div className="flex items-end gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={b.image_url}
+                  alt=""
+                  className="h-20 w-44 object-cover"
+                />
+                {b.mobile_image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={b.mobile_image_url}
+                    alt=""
+                    className="h-20 w-16 object-cover"
+                  />
+                ) : (
+                  <span className="flex h-20 w-16 items-center justify-center bg-line px-1 text-center text-[10px] text-muted">
+                    no mobile image
+                  </span>
+                )}
+              </div>
 
-              <div className="flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-sm">
                 <p>{linkLabel(b)}</p>
                 <p className="text-xs text-muted">
                   {b.is_active ? "Active" : "Hidden"}

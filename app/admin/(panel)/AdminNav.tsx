@@ -6,20 +6,39 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { adminLogout } from "../login/actions";
 
-const links = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/orders", label: "Orders" },
-  { href: "/admin/products", label: "Products" },
-  { href: "/admin/inventory", label: "Inventory" },
-  { href: "/admin/collections", label: "Collections" },
-  { href: "/admin/banners", label: "Banners" },
-  { href: "/admin/size-charts", label: "Size Charts" },
-  { href: "/admin/bundles", label: "Bundles" },
-  { href: "/admin/coupons", label: "Coupons" },
-  { href: "/admin/customers", label: "Customers" },
-  { href: "/admin/shipping", label: "Shipping" },
-  { href: "/admin/payment", label: "Payment" },
-  { href: "/admin/settings", label: "Settings" },
+const groups = [
+  {
+    title: "Overview",
+    links: [{ href: "/admin", label: "Dashboard" }],
+  },
+  {
+    title: "Sales",
+    links: [
+      { href: "/admin/orders", label: "Orders" },
+      { href: "/admin/customers", label: "Customers" },
+      { href: "/admin/coupons", label: "Coupons" },
+      { href: "/admin/bundles", label: "Bundles" },
+      { href: "/admin/shipping", label: "Shipping" },
+      { href: "/admin/payment", label: "Payment" },
+    ],
+  },
+  {
+    title: "Catalog",
+    links: [
+      { href: "/admin/products", label: "Products" },
+      { href: "/admin/inventory", label: "Inventory" },
+      { href: "/admin/collections", label: "Collections" },
+      { href: "/admin/size-charts", label: "Size Charts" },
+    ],
+  },
+  {
+    title: "Website",
+    links: [
+      { href: "/admin/homepage", label: "Homepage layout" },
+      { href: "/admin/banners", label: "Banners" },
+      { href: "/admin/settings", label: "Settings" },
+    ],
+  },
 ];
 
 export default function AdminNav({ email }: { email: string }) {
@@ -33,33 +52,53 @@ export default function AdminNav({ email }: { email: string }) {
   }
 
   const items = (
-    <nav className="space-y-1 text-sm">
-      {links.map((l) => (
-        <Link
-          key={l.href}
-          href={l.href}
-          onClick={() => setOpen(false)}
-          className={`block rounded px-3 py-2 hover:bg-background ${
-            isActive(l.href) ? "bg-background font-semibold" : ""
-          }`}
-        >
-          {l.label}
-        </Link>
+    <nav className="space-y-5 text-sm">
+      {groups.map((g) => (
+        <div key={g.title}>
+          <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
+            {g.title}
+          </p>
+          <div className="space-y-0.5">
+            {g.links.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className={`block rounded px-3 py-1.5 transition-colors hover:bg-background ${
+                  isActive(l.href)
+                    ? "bg-foreground font-medium text-background hover:bg-foreground"
+                    : ""
+                }`}
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       ))}
     </nav>
   );
 
   const account = (
-    <div className="mt-4">
+    <div className="mt-6">
       <p className="mb-3 truncate text-xs text-muted">{email}</p>
-      <form action={adminLogout}>
-        <button
-          type="submit"
-          className="w-full border border-line px-3 py-2 text-sm hover:bg-background"
+      <div className="flex gap-2">
+        <Link
+          href="/"
+          target="_blank"
+          className="flex-1 border border-line px-3 py-2 text-center text-xs uppercase tracking-wider hover:bg-background"
         >
-          Log out
-        </button>
-      </form>
+          View site
+        </Link>
+        <form action={adminLogout} className="flex-1">
+          <button
+            type="submit"
+            className="w-full border border-line px-3 py-2 text-xs uppercase tracking-wider hover:bg-background"
+          >
+            Log out
+          </button>
+        </form>
+      </div>
     </div>
   );
 
@@ -85,7 +124,7 @@ export default function AdminNav({ email }: { email: string }) {
           </button>
         </div>
         {open && (
-          <div className="border-t border-line px-4 pb-4 pt-2">
+          <div className="border-t border-line px-4 pb-4 pt-4">
             {items}
             {account}
           </div>
@@ -93,7 +132,7 @@ export default function AdminNav({ email }: { email: string }) {
       </div>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-56 shrink-0 flex-col border-r border-line bg-white p-5 md:flex">
+      <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-white p-5 md:flex">
         <div className="mb-8 flex items-center gap-2">
           <Image src="/logo/icon-black.svg" alt="" width={28} height={28} />
           <span className="font-brand text-xl font-semibold uppercase tracking-[0.15em]">

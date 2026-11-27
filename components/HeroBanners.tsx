@@ -39,7 +39,7 @@ export default async function HeroBanners() {
 
   const { data: banners } = await supabase
     .from("banners")
-    .select("id, image_url, link_type, link_id")
+    .select("id, image_url, mobile_image_url, link_type, link_id")
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
@@ -80,7 +80,12 @@ export default async function HeroBanners() {
       const p = products.find((x) => x.id === b.link_id);
       if (p) href = `/products/${p.slug}`;
     }
-    return { id: b.id, imageUrl: b.image_url, href };
+    return {
+      id: b.id,
+      imageUrl: b.image_url,
+      mobileUrl: (b.mobile_image_url as string | null) ?? null,
+      href,
+    };
   });
 
   return <HeroSlider slides={slides} />;

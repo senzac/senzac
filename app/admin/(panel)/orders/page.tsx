@@ -6,6 +6,7 @@ import {
   PAYMENT_LABELS,
   METHOD_LABELS,
 } from "@/lib/order-status";
+import DangerZone from "./DangerZone";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const PAGE_SIZE = 25;
@@ -58,6 +59,10 @@ export default async function AdminOrdersPage({
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  const { count: allCount } = await supabase
+    .from("orders")
+    .select("id", { count: "exact", head: true });
+
   function pageHref(p: number) {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -106,7 +111,7 @@ export default async function AdminOrdersPage({
           href="/admin/orders"
           className="border border-line px-5 py-2 text-sm uppercase tracking-wider"
         >
-          Clear
+          Reset filters
         </Link>
       </form>
 
@@ -148,7 +153,7 @@ export default async function AdminOrdersPage({
                   <td className="p-3 text-right">
                     <Link
                       href={`/admin/orders/${o.id}`}
-                      className="underline hover:opacity-60"
+                      className="underline"
                     >
                       View
                     </Link>
@@ -177,6 +182,8 @@ export default async function AdminOrdersPage({
           )}
         </div>
       )}
+
+      <DangerZone total={allCount ?? 0} />
     </div>
   );
 }
