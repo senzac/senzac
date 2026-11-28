@@ -5,7 +5,7 @@ import HeroSlider, { type Slide } from "./HeroSlider";
 
 function FallbackHero() {
   return (
-    <section className="flex aspect-[4/3] w-full items-center justify-center bg-foreground text-background md:aspect-[16/7]">
+    <section className="flex aspect-[4/3] w-full items-center justify-center bg-foreground text-background md:aspect-auto md:h-[calc(100svh-7rem)] md:max-h-[860px] md:min-h-[440px]">
       <div className="px-4 text-center">
         <p className="mb-3 text-[11px] uppercase tracking-[0.35em] opacity-70">
           Premium Streetwear

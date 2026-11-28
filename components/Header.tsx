@@ -1,3 +1,7 @@
+"use client";
+
+import "./header.css";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import CartLink from "@/components/CartLink";
@@ -47,10 +51,28 @@ const navLinks = [
 ];
 
 export default function Header() {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    const id = requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+
   return (
     <div className="sticky top-0 z-40 h-14 md:h-16">
-      <header className="h-full border-b border-white/10 bg-foreground/95 text-white">
-        <div className="mx-auto grid h-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 md:px-8">
+      <header
+        className="site-header h-full"
+        data-scrolled={scrolled ? "true" : "false"}
+      >
+        <span className="hb-solid" aria-hidden />
+        <span className="hb-grad" aria-hidden />
+
+        <div className="hb-content mx-auto grid h-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-3 md:px-8">
           {/* Left */}
           <div>
             <nav className="hidden items-center gap-8 text-[12px] uppercase tracking-[0.18em] md:flex">
@@ -70,12 +92,20 @@ export default function Header() {
             aria-label="SENZAC home"
           >
             <Image
+              src="/logo/icon-black.svg"
+              alt=""
+              width={30}
+              height={30}
+              priority
+              className="logo-dark h-6 w-6 md:h-[30px] md:w-[30px]"
+            />
+            <Image
               src="/logo/icon-white.svg"
               alt=""
               width={30}
               height={30}
               priority
-              className="h-6 w-6 md:h-[30px] md:w-[30px]"
+              className="logo-light h-6 w-6 md:h-[30px] md:w-[30px]"
             />
             <span className="font-brand text-2xl font-semibold uppercase tracking-[0.12em] md:text-[28px] md:tracking-[0.2em]">
               SENZAC

@@ -25,6 +25,9 @@ export function parseHomepage(raw: unknown): HomeSectionState[] {
   const order = ids(r?.order);
   const hidden = new Set(ids(r?.hidden));
 
+  // Kono setting save kora na thakle: scrolling text off (minimal look)
+  if (!r) hidden.add("marquee");
+
   const seen = new Set<string>();
   const result: HomeSectionState[] = [];
   for (const id of [...order, ...IDS]) {

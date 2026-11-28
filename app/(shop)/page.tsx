@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getHomepageLayout } from "@/lib/site-data";
 import type { HomeSectionId } from "@/lib/homepage";
+import HeroMarker from "@/components/HeroMarker";
 import HeroBanners from "@/components/HeroBanners";
 import TrustStrip from "@/components/TrustStrip";
 import CollectionsSection from "@/components/CollectionsSection";
@@ -19,7 +20,9 @@ function renderSection(id: HomeSectionId) {
     case "hero":
       return (
         <Suspense
-          fallback={<Skeleton className="aspect-[4/3] w-full md:aspect-[16/7]" />}
+          fallback={
+            <Skeleton className="aspect-[4/3] w-full md:aspect-auto md:h-[calc(100svh-7rem)]" />
+          }
         >
           <HeroBanners />
         </Suspense>
@@ -75,8 +78,12 @@ async function HomeSections() {
   await connection();
   const sections = (await getHomepageLayout()).filter((s) => s.enabled);
 
+  // Banner prothome thakle header banner-er upor boshe (Prada-style)
+  const heroFirst = sections[0]?.id === "hero";
+
   return (
-    <main>
+    <main className={heroFirst ? "-mt-14 md:-mt-16" : ""}>
+      {heroFirst && <HeroMarker />}
       {sections.map((s) => (
         <div key={s.id}>{renderSection(s.id)}</div>
       ))}

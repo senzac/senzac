@@ -49,7 +49,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
 
   return (
     <section
-      className={`relative w-full overflow-hidden bg-foreground md:aspect-[16/7] ${
+      className={`relative w-full overflow-hidden bg-foreground md:h-[calc(100svh-7rem)] md:max-h-[860px] md:min-h-[440px] ${
         allMobile ? "aspect-[4/5]" : "aspect-[4/3]"
       }`}
       onMouseEnter={() => setHover(true)}
