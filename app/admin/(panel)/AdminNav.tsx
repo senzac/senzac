@@ -15,11 +15,18 @@ const groups = [
     title: "Sales",
     links: [
       { href: "/admin/orders", label: "Orders" },
-      { href: "/admin/customers", label: "Customers" },
       { href: "/admin/coupons", label: "Coupons" },
       { href: "/admin/bundles", label: "Bundles" },
       { href: "/admin/shipping", label: "Shipping" },
       { href: "/admin/payment", label: "Payment" },
+    ],
+  },
+  {
+    title: "Customers",
+    links: [
+      { href: "/admin/customers", label: "Customers" },
+      { href: "/admin/messages", label: "Messages" },
+      { href: "/admin/reviews", label: "Reviews" },
     ],
   },
   {
@@ -36,14 +43,28 @@ const groups = [
     links: [
       { href: "/admin/homepage", label: "Homepage layout" },
       { href: "/admin/banners", label: "Banners" },
+      { href: "/admin/marketing", label: "Ads & Tracking" },
       { href: "/admin/settings", label: "Settings" },
     ],
   },
 ];
 
-export default function AdminNav({ email }: { email: string }) {
+export default function AdminNav({
+  email,
+  unreadMessages,
+  pendingReviews,
+}: {
+  email: string;
+  unreadMessages: number;
+  pendingReviews: number;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  const badges: Record<string, number> = {
+    "/admin/messages": unreadMessages,
+    "/admin/reviews": pendingReviews,
+  };
 
   function isActive(href: string) {
     return href === "/admin"
@@ -59,20 +80,33 @@ export default function AdminNav({ email }: { email: string }) {
             {g.title}
           </p>
           <div className="space-y-0.5">
-            {g.links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={() => setOpen(false)}
-                className={`block rounded px-3 py-1.5 transition-colors hover:bg-background ${
-                  isActive(l.href)
-                    ? "bg-foreground font-medium text-background hover:bg-foreground"
-                    : ""
-                }`}
-              >
-                {l.label}
-              </Link>
-            ))}
+            {g.links.map((l) => {
+              const active = isActive(l.href);
+              const n = badges[l.href] ?? 0;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center justify-between rounded px-3 py-1.5 transition-colors hover:bg-background ${
+                    active
+                      ? "bg-foreground font-medium text-background hover:bg-foreground"
+                      : ""
+                  }`}
+                >
+                  {l.label}
+                  {n > 0 && (
+                    <span
+                      className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold ${
+                        active ? "bg-background text-foreground" : "bg-foreground text-background"
+                      }`}
+                    >
+                      {n}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </div>
       ))}
@@ -121,6 +155,11 @@ export default function AdminNav({ email }: { email: string }) {
             className="border border-line px-3 py-1.5 text-sm"
           >
             {open ? "Close" : "Menu"}
+            {!open && unreadMessages + pendingReviews > 0 && (
+              <span className="ml-2 rounded-full bg-foreground px-1.5 text-[10px] text-background">
+                {unreadMessages + pendingReviews}
+              </span>
+            )}
           </button>
         </div>
         {open && (

@@ -29,9 +29,24 @@ async function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (profile?.role !== "admin") redirect("/admin/login");
 
+  const [unread, pending] = await Promise.all([
+    supabase
+      .from("messages")
+      .select("id", { count: "exact", head: true })
+      .eq("is_read", false),
+    supabase
+      .from("reviews")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
+  ]);
+
   return (
     <div className="admin-ui min-h-screen md:flex">
-      <AdminNav email={user.email ?? ""} />
+      <AdminNav
+        email={user.email ?? ""}
+        unreadMessages={unread.count ?? 0}
+        pendingReviews={pending.count ?? 0}
+      />
       <main className="min-w-0 flex-1 p-4 md:p-8">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>

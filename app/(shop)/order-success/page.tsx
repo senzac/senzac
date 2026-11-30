@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { createAdminClient } from "@/lib/supabase/admin";
+import TrackEvent from "@/components/TrackEvent";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
@@ -8,8 +10,42 @@ async function SuccessContent({ searchParams }: { searchParams: SP }) {
   const raw = Array.isArray(sp.o) ? sp.o[0] : sp.o;
   const order = raw && /^SZ-[A-Z0-9]{8}$/.test(raw) ? raw : null;
 
+  // Facebook/Google "Purchase" event-er jonno shudhu total ar product ID
+  let purchase: { orderNumber: string; value: number; ids: string[] } | null =
+    null;
+
+  if (order) {
+    const admin = createAdminClient();
+    const { data: o } = await admin
+      .from("orders")
+      .select("id, total")
+      .eq("order_number", order)
+      .maybeSingle();
+
+    if (o) {
+      const { data: items } = await admin
+        .from("order_items")
+        .select("product_id")
+        .eq("order_id", o.id);
+
+      purchase = {
+        orderNumber: order,
+        value: Number(o.total),
+        ids: Array.from(
+          new Set(
+            (items ?? [])
+              .map((i) => i.product_id as string | null)
+              .filter((v): v is string => !!v)
+          )
+        ),
+      };
+    }
+  }
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      {purchase && <TrackEvent event="purchase" payload={purchase} />}
+
       <h1 className="mb-4 font-brand text-4xl font-semibold uppercase tracking-[0.15em]">
         Thank you!
       </h1>

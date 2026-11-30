@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parsePaymentSettings } from "@/lib/payment-settings";
+import TrackEvent from "@/components/TrackEvent";
 import CheckoutForm from "./CheckoutForm";
 
 async function CheckoutContent() {
@@ -14,7 +15,12 @@ async function CheckoutContent() {
     .eq("key", "payment")
     .maybeSingle();
 
-  return <CheckoutForm payment={parsePaymentSettings(data?.value)} />;
+  return (
+    <>
+      <TrackEvent event="initiate_checkout" />
+      <CheckoutForm payment={parsePaymentSettings(data?.value)} />
+    </>
+  );
 }
 
 export default function CheckoutPage() {

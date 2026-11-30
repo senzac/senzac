@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-store";
 import WishlistButton from "@/components/WishlistButton";
+import Stars from "@/components/Stars";
+import {
+  trackAddToCart,
+  trackViewContent,
+  whenTrackingReady,
+} from "@/lib/track";
 
 export type ViewVariant = {
   id: string;
@@ -45,7 +51,11 @@ function sizeRank(s: string) {
   return i === -1 ? 99 : i;
 }
 
-type Chart = { unit: string; columns: string[]; rows: { size: string; values: string[] }[] };
+type Chart = {
+  unit: string;
+  columns: string[];
+  rows: { size: string; values: string[] }[];
+};
 
 function readChart(chart: unknown): Chart | null {
   const c = chart as {
@@ -129,7 +139,6 @@ function TeeDiagram() {
         strokeWidth="1.5"
         strokeLinejoin="round"
       />
-      {/* Chest */}
       <line
         x1="62"
         y1="108"
@@ -143,7 +152,6 @@ function TeeDiagram() {
       <text x="120" y="102" textAnchor="middle" fontSize="10" fill="#0a0a0a">
         Chest
       </text>
-      {/* Length */}
       <line
         x1="84"
         y1="48"
@@ -162,7 +170,6 @@ function TeeDiagram() {
       >
         Length
       </text>
-      {/* Sleeve */}
       <line
         x1="190"
         y1="22"
@@ -252,6 +259,141 @@ function SizeGuideModal({
   );
 }
 
+type GalleryImage = { key: "front" | "back"; src: string };
+
+function Lightbox({
+  images,
+  startIndex,
+  name,
+  onClose,
+}: {
+  images: GalleryImage[];
+  startIndex: number;
+  name: string;
+  onClose: () => void;
+}) {
+  const [index, setIndex] = useState(startIndex);
+  const [zoomed, setZoomed] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const count = images.length;
+
+  const go = useCallback(
+    (d: number) => {
+      setZoomed(false);
+      setIndex((i) => (i + d + count) % count);
+    },
+    [count]
+  );
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (count > 1 && e.key === "ArrowRight") go(1);
+      if (count > 1 && e.key === "ArrowLeft") go(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose, go, count]);
+
+  useEffect(() => {
+    if (zoomed && boxRef.current) {
+      const el = boxRef.current;
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+      el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
+    }
+  }, [zoomed]);
+
+  const img = images[index];
+
+  return (
+    <div
+      className="fade-in fixed inset-0 z-50 bg-black/95"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${name} images`}
+    >
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-3 text-white">
+        <span className="text-xs uppercase tracking-[0.2em]">
+          {index + 1} / {count}
+        </span>
+        <span className="hidden text-[11px] uppercase tracking-[0.2em] opacity-70 md:block">
+          Click the image to zoom
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="flex h-10 w-10 items-center justify-center"
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div ref={boxRef} className="absolute inset-0 overflow-auto pt-14">
+        <div
+          className={
+            zoomed
+              ? "w-max"
+              : "flex h-[calc(100vh-3.5rem)] w-full items-center justify-center"
+          }
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={img.src}
+            alt={`${name} ${img.key}`}
+            onClick={() => setZoomed((z) => !z)}
+            draggable={false}
+            className={
+              zoomed
+                ? "w-[200vw] max-w-none cursor-zoom-out md:w-[110vw]"
+                : "max-h-full max-w-full cursor-zoom-in object-contain"
+            }
+          />
+        </div>
+      </div>
+
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={() => go(-1)}
+            aria-label="Previous image"
+            className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={() => go(1)}
+            aria-label="Next image"
+            className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Accordion({
   title,
   children,
@@ -294,10 +436,12 @@ export default function ProductView({
   product,
   variants,
   bundles,
+  rating,
 }: {
   product: ViewProduct;
   variants: ViewVariant[];
   bundles: ViewBundle[];
+  rating: { average: number; count: number };
 }) {
   const router = useRouter();
   const cart = useCart();
@@ -314,9 +458,33 @@ export default function ProductView({
   const [added, setAdded] = useState(false);
   const [showBar, setShowBar] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [lightbox, setLightbox] = useState(false);
 
   const buttonsRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
+
+  const hasDiscount =
+    product.discount_price !== null && product.discount_price < product.price;
+  const percent = hasDiscount
+    ? Math.round(
+        ((product.price - (product.discount_price as number)) / product.price) *
+          100
+      )
+    : 0;
+  const currentPrice = hasDiscount
+    ? (product.discount_price as number)
+    : product.price;
+
+  // Facebook/Google-e "product dekhechhe" event
+  useEffect(() => {
+    return whenTrackingReady(() =>
+      trackViewContent({
+        id: product.id,
+        name: product.name,
+        price: currentPrice,
+      })
+    );
+  }, [product.id, product.name, currentPrice]);
 
   // Mobile-e button-gulo screen-er upor-e chole gele sticky bar
   useEffect(() => {
@@ -331,6 +499,9 @@ export default function ProductView({
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  const closeLightbox = useCallback(() => setLightbox(false), []);
+  const closeGuide = useCallback(() => setGuideOpen(false), []);
 
   const sizes = Array.from(
     new Set(variants.filter((v) => v.color === color).map((v) => v.size))
@@ -351,23 +522,15 @@ export default function ProductView({
       { key: "front", src: frontImg },
       { key: "back", src: backImg },
     ] as { key: "front" | "back"; src: string | null }[]
-  ).filter((i): i is { key: "front" | "back"; src: string } => !!i.src);
+  ).filter((i): i is GalleryImage => !!i.src);
 
   const activeKey = images.some((i) => i.key === side)
     ? side
     : images[0]?.key ?? "front";
-
-  const hasDiscount =
-    product.discount_price !== null && product.discount_price < product.price;
-  const percent = hasDiscount
-    ? Math.round(
-        ((product.price - (product.discount_price as number)) / product.price) *
-          100
-      )
-    : 0;
-  const currentPrice = hasDiscount
-    ? (product.discount_price as number)
-    : product.price;
+  const activeIndex = Math.max(
+    0,
+    images.findIndex((i) => i.key === activeKey)
+  );
 
   const sizeHasStock = (s: string) =>
     variants.some((v) => v.size === s && v.color === color && v.stock > 0);
@@ -388,12 +551,24 @@ export default function ProductView({
   function addToCart() {
     if (!variant || !inStock) return;
     cart.add(variant.id, qty);
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      price: currentPrice,
+      quantity: qty,
+    });
     setAdded(true);
   }
 
   function buyNow() {
     if (!variant || !inStock) return;
     cart.add(variant.id, qty);
+    trackAddToCart({
+      id: product.id,
+      name: product.name,
+      price: currentPrice,
+      quantity: qty,
+    });
     router.push("/checkout");
   }
 
@@ -428,9 +603,27 @@ export default function ProductView({
         {/* Gallery */}
         <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-center md:gap-4">
           <div
-            className="relative aspect-[3/4] w-full overflow-hidden bg-line md:h-[min(78vh,720px)] md:w-auto md:shrink-0"
+            className="group relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden bg-line md:h-[min(78vh,720px)] md:w-auto md:shrink-0"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
+            onClick={() => images.length > 0 && setLightbox(true)}
+            onPointerMove={(e) => {
+              if (e.pointerType !== "mouse") return;
+              const el = e.currentTarget;
+              const r = el.getBoundingClientRect();
+              el.style.setProperty(
+                "--zx",
+                `${((e.clientX - r.left) / r.width) * 100}%`
+              );
+              el.style.setProperty(
+                "--zy",
+                `${((e.clientY - r.top) / r.height) * 100}%`
+              );
+              el.dataset.zoom = "true";
+            }}
+            onPointerLeave={(e) => {
+              e.currentTarget.dataset.zoom = "false";
+            }}
           >
             {images.length === 0 ? (
               <div className="flex h-full w-full items-center justify-center text-xs text-muted">
@@ -443,7 +636,9 @@ export default function ProductView({
                   key={img.key}
                   src={img.src}
                   alt={`${product.name} ${img.key}`}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+                  draggable={false}
+                  style={{ transformOrigin: "var(--zx, 50%) var(--zy, 50%)" }}
+                  className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-300 group-data-[zoom=true]:scale-[2.1] ${
                     activeKey === img.key ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -451,13 +646,30 @@ export default function ProductView({
             )}
 
             {percent > 0 && (
-              <span className="absolute left-0 top-4 bg-foreground px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-background">
+              <span className="absolute left-0 top-4 z-10 bg-foreground px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-background">
                 -{percent}%
               </span>
             )}
 
+            {images.length > 0 && (
+              <span className="pointer-events-none absolute bottom-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-black">
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="M20 20l-3.5-3.5M8 11h6M11 8v6" />
+                </svg>
+              </span>
+            )}
+
             {images.length > 1 && (
-              <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 md:hidden">
+              <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 md:hidden">
                 {images.map((img) => (
                   <span
                     key={img.key}
@@ -500,7 +712,24 @@ export default function ProductView({
             {product.name}
           </h1>
 
-          <p className="mt-2 text-lg">
+          <a
+            href="#reviews"
+            className="mt-2 flex items-center gap-2 text-xs text-muted hover:text-foreground"
+          >
+            {rating.count > 0 ? (
+              <>
+                <Stars value={rating.average} />
+                <span>
+                  {rating.average.toFixed(1)} ({rating.count}{" "}
+                  {rating.count === 1 ? "review" : "reviews"})
+                </span>
+              </>
+            ) : (
+              <span>No reviews yet - be the first</span>
+            )}
+          </a>
+
+          <p className="mt-3 text-lg">
             {hasDiscount ? (
               <>
                 <span className="mr-3 text-muted line-through">
@@ -745,7 +974,16 @@ export default function ProductView({
       </div>
 
       {guideOpen && chart && (
-        <SizeGuideModal chart={chart} onClose={() => setGuideOpen(false)} />
+        <SizeGuideModal chart={chart} onClose={closeGuide} />
+      )}
+
+      {lightbox && images.length > 0 && (
+        <Lightbox
+          images={images}
+          startIndex={activeIndex}
+          name={product.name}
+          onClose={closeLightbox}
+        />
       )}
 
       {/* Mobile sticky bar */}
