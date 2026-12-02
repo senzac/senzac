@@ -97,7 +97,7 @@ export default function Header() {
               width={30}
               height={30}
               priority
-              className="logo-dark h-6 w-6 md:h-[30px] md:w-[30px]"
+              className="logo-dark size-6 md:size-[30px]"
             />
             <Image
               src="/logo/icon-white.svg"
@@ -105,7 +105,7 @@ export default function Header() {
               width={30}
               height={30}
               priority
-              className="logo-light h-6 w-6 md:h-[30px] md:w-[30px]"
+              className="logo-light size-6 md:size-[30px]"
             />
             <span className="font-brand text-2xl font-semibold uppercase tracking-[0.12em] md:text-[28px] md:tracking-[0.2em]">
               SENZAC

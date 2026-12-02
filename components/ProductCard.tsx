@@ -55,14 +55,14 @@ export default function ProductCard({ product }: { product: CardProduct }) {
           }
         }}
       >
-        <div className="relative aspect-[3/4] w-full overflow-hidden bg-background">
+        <div className="relative aspect-3/4 w-full overflow-hidden bg-background">
           {back && front ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={back}
                 alt={`${product.name} back`}
-                className={`absolute inset-0 h-full w-full object-cover ${
+                className={`absolute inset-0 size-full object-cover ${
                   showFront ? "invisible" : "visible"
                 }`}
               />
@@ -70,13 +70,13 @@ export default function ProductCard({ product }: { product: CardProduct }) {
               <img
                 src={front}
                 alt={`${product.name} front`}
-                className={`absolute inset-0 h-full w-full object-cover ${
+                className={`absolute inset-0 size-full object-cover ${
                   showFront ? "visible" : "invisible"
                 }`}
               />
             </>
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-line text-xs text-muted">
+            <div className="flex size-full items-center justify-center bg-line text-xs text-muted">
               No image
             </div>
           )}

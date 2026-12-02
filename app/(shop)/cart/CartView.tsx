@@ -159,7 +159,7 @@ export default function CartView() {
                             <button
                               type="button"
                               onClick={() => setQty(line.variantId, line.quantity - 1)}
-                              className="h-8 w-8"
+                              className="size-8"
                               aria-label="Decrease quantity"
                             >
                               &minus;
@@ -176,7 +176,7 @@ export default function CartView() {
                                 )
                               }
                               disabled={line.quantity >= maxQty}
-                              className="h-8 w-8 disabled:opacity-40"
+                              className="size-8 disabled:opacity-40"
                               aria-label="Increase quantity"
                             >
                               +

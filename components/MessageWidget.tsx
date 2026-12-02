@@ -63,7 +63,7 @@ export default function MessageWidget({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close"
-              className="flex h-8 w-8 items-center justify-center"
+              className="flex size-8 items-center justify-center"
             >
               <svg
                 width="18"
@@ -150,7 +150,7 @@ export default function MessageWidget({
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close messages" : "Open messages"}
         aria-expanded={open}
-        className="ml-auto flex h-11 w-11 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform hover:scale-105"
+        className="ml-auto flex size-11 items-center justify-center rounded-full bg-foreground text-background shadow-lg transition-transform hover:scale-105"
       >
         <svg
           width="20"

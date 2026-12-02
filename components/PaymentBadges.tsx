@@ -38,7 +38,7 @@ export default function PaymentBadges({
             className="inline-flex items-center gap-1.5 border border-line bg-white px-2 py-1 text-[10px] uppercase tracking-[0.12em]"
           >
             <span
-              className="h-1.5 w-1.5 rounded-full"
+              className="size-1.5 rounded-full"
               style={{ background: b.dot }}
             />
             {b.label}

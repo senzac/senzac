@@ -33,7 +33,7 @@ export default function MobileMenu() {
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="flex h-10 w-10 items-center justify-center"
+        className="flex size-10 items-center justify-center"
       >
         <svg
           width="24"
@@ -60,7 +60,7 @@ export default function MobileMenu() {
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setOpen(false)}
-                  className="flex h-10 w-10 items-center justify-center"
+                  className="flex size-10 items-center justify-center"
                 >
                   <svg
                     width="24"

@@ -25,11 +25,13 @@ export default function OrderControls({
   status,
   paymentStatus,
   method,
+  canDelete,
 }: {
   orderId: string;
   status: string;
   paymentStatus: string;
   method: string;
+  canDelete: boolean;
 }) {
   const router = useRouter();
   const [next, setNext] = useState("");
@@ -173,20 +175,22 @@ export default function OrderControls({
         </>
       )}
 
-      <div className="border border-red-200 bg-white p-4">
-        <p className="mb-1 text-sm font-medium text-red-600">Delete order</p>
-        <p className="mb-3 text-xs text-muted">
-          Permanently removes this order and its records. Stock is returned.
-        </p>
-        <button
-          type="button"
-          onClick={remove}
-          disabled={busy}
-          className="border border-red-600 px-5 py-2 text-xs uppercase tracking-wider text-red-600 transition-colors hover:bg-red-600 hover:text-white disabled:opacity-40"
-        >
-          Delete this order
-        </button>
-      </div>
+      {canDelete && (
+        <div className="border border-red-200 bg-white p-4">
+          <p className="mb-1 text-sm font-medium text-red-600">Delete order</p>
+          <p className="mb-3 text-xs text-muted">
+            Permanently removes this order and its records. Stock is returned.
+          </p>
+          <button
+            type="button"
+            onClick={remove}
+            disabled={busy}
+            className="border border-red-600 px-5 py-2 text-xs uppercase tracking-wider text-red-600 transition-colors hover:bg-red-600 hover:text-white disabled:opacity-40"
+          >
+            Delete this order
+          </button>
+        </div>
+      )}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
     </div>

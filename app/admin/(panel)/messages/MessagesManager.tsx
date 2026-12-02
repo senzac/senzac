@@ -123,7 +123,7 @@ function MessageCard({ m }: { m: MessageRow }) {
     <li className={`space-y-3 p-4 ${m.is_read ? "" : "bg-[#fafaf5]"}`}>
       <div className="flex flex-wrap items-center gap-3 text-sm">
         {!m.is_read && (
-          <span className="h-2 w-2 rounded-full bg-foreground" aria-label="Unread" />
+          <span className="size-2 rounded-full bg-foreground" aria-label="Unread" />
         )}
         <span className="font-medium">{m.name}</span>
         <span className="text-muted">{m.contact}</span>

@@ -227,7 +227,7 @@ function SizeGuideModal({
           type="button"
           onClick={onClose}
           aria-label="Close size chart"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center"
+          className="absolute right-3 top-3 flex size-9 items-center justify-center"
         >
           <svg
             width="22"
@@ -327,7 +327,7 @@ function Lightbox({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="flex h-10 w-10 items-center justify-center"
+          className="flex size-10 items-center justify-center"
         >
           <svg
             width="24"
@@ -372,7 +372,7 @@ function Lightbox({
             type="button"
             onClick={() => go(-1)}
             aria-label="Previous image"
-            className="absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
+            className="absolute left-3 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M15 5l-7 7 7 7" />
@@ -382,7 +382,7 @@ function Lightbox({
             type="button"
             onClick={() => go(1)}
             aria-label="Next image"
-            className="absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
+            className="absolute right-3 top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black hover:bg-white"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M9 5l7 7-7 7" />
@@ -603,7 +603,7 @@ export default function ProductView({
         {/* Gallery */}
         <div className="flex flex-col gap-3 md:flex-row-reverse md:justify-center md:gap-4">
           <div
-            className="group relative aspect-[3/4] w-full cursor-zoom-in overflow-hidden bg-line md:h-[min(78vh,720px)] md:w-auto md:shrink-0"
+            className="group relative aspect-3/4 w-full cursor-zoom-in overflow-hidden bg-line md:h-[min(78vh,720px)] md:w-auto md:shrink-0"
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
             onClick={() => images.length > 0 && setLightbox(true)}
@@ -611,14 +611,10 @@ export default function ProductView({
               if (e.pointerType !== "mouse") return;
               const el = e.currentTarget;
               const r = el.getBoundingClientRect();
-              el.style.setProperty(
-                "--zx",
-                `${((e.clientX - r.left) / r.width) * 100}%`
-              );
-              el.style.setProperty(
-                "--zy",
-                `${((e.clientY - r.top) / r.height) * 100}%`
-              );
+              const x = Math.min(Math.max(e.clientX - r.left, 0), r.width);
+              const y = Math.min(Math.max(e.clientY - r.top, 0), r.height);
+              el.style.setProperty("--tx", `${-x}px`);
+              el.style.setProperty("--ty", `${-y}px`);
               el.dataset.zoom = "true";
             }}
             onPointerLeave={(e) => {
@@ -637,12 +633,33 @@ export default function ProductView({
                   src={img.src}
                   alt={`${product.name} ${img.key}`}
                   draggable={false}
-                  style={{ transformOrigin: "var(--zx, 50%) var(--zy, 50%)" }}
-                  className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-300 group-data-[zoom=true]:scale-[2.1] ${
+                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
                     activeKey === img.key ? "opacity-100" : "opacity-0"
                   }`}
                 />
               ))
+            )}
+
+            {/* Zoom layer (PC): scale nei, 2x size-er sharp chhobi, tai dag pore na */}
+            {images.length > 0 && (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 z-5 hidden overflow-hidden opacity-0 transition-opacity duration-150 group-data-[zoom=true]:opacity-100 md:block"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={images[activeIndex].src}
+                  alt=""
+                  draggable={false}
+                  className="absolute max-w-none object-cover"
+                  style={{
+                    width: "200%",
+                    height: "200%",
+                    left: "var(--tx, 0px)",
+                    top: "var(--ty, 0px)",
+                  }}
+                />
+              </div>
             )}
 
             {percent > 0 && (
@@ -652,7 +669,7 @@ export default function ProductView({
             )}
 
             {images.length > 0 && (
-              <span className="pointer-events-none absolute bottom-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-black">
+              <span className="pointer-events-none absolute bottom-3 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-white/85 text-black">
                 <svg
                   width="15"
                   height="15"
@@ -669,7 +686,7 @@ export default function ProductView({
             )}
 
             {images.length > 1 && (
-              <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-2 md:hidden">
+              <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 gap-2 md:hidden">
                 {images.map((img) => (
                   <span
                     key={img.key}
@@ -708,7 +725,7 @@ export default function ProductView({
 
         {/* Details */}
         <div>
-          <h1 className="text-xl font-medium uppercase tracking-[0.1em] md:text-2xl">
+          <h1 className="text-xl font-medium uppercase tracking-widest md:text-2xl">
             {product.name}
           </h1>
 
@@ -830,7 +847,7 @@ export default function ProductView({
                       setAdded(false);
                     }}
                     disabled={!inStock}
-                    className="h-9 w-9 text-lg disabled:opacity-40"
+                    className="size-9 text-lg disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
                     &minus;
@@ -843,7 +860,7 @@ export default function ProductView({
                       setAdded(false);
                     }}
                     disabled={!inStock}
-                    className="h-9 w-9 text-lg disabled:opacity-40"
+                    className="size-9 text-lg disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
                     +

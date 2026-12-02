@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requireStaff } from "@/lib/admin";
 
 export type MessageResult = { error?: string; ok?: boolean };
 
@@ -13,7 +13,7 @@ export async function setMessageRead(
   read: boolean
 ): Promise<MessageResult> {
   if (!UUID.test(id)) return { error: "Invalid ID." };
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireStaff();
 
   const { error } = await supabase
     .from("messages")
@@ -27,7 +27,7 @@ export async function setMessageRead(
 
 export async function deleteMessage(id: string): Promise<MessageResult> {
   if (!UUID.test(id)) return { error: "Invalid ID." };
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireStaff();
 
   const { error } = await supabase.from("messages").delete().eq("id", id);
   if (error) return { error: "Could not delete: " + error.message };
@@ -37,7 +37,10 @@ export async function deleteMessage(id: string): Promise<MessageResult> {
 }
 
 export async function saveChatSettings(fd: FormData): Promise<MessageResult> {
-  const { supabase } = await requireAdmin();
+  const { supabase, role } = await requireStaff();
+  if (role !== "admin") {
+    return { error: "Only an admin can change these settings." };
+  }
 
   const enabled = fd.get("enabled") === "on";
   const whatsapp = String(fd.get("whatsapp") ?? "")
@@ -51,10 +54,10 @@ export async function saveChatSettings(fd: FormData): Promise<MessageResult> {
     .replace(/[/?#].*$/, "");
 
   if (whatsapp && !/^01[3-9]\d{8}$/.test(whatsapp)) {
-    return { error: "WhatsApp number thik na (01XXXXXXXXX)." };
+    return { error: "WhatsApp number is not valid (01XXXXXXXXX)." };
   }
   if (messenger && !/^[A-Za-z0-9._-]{3,60}$/.test(messenger)) {
-    return { error: "Messenger username thik na." };
+    return { error: "Messenger username is not valid." };
   }
 
   const { error } = await supabase.from("site_settings").upsert(

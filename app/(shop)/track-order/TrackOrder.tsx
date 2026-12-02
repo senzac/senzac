@@ -58,7 +58,7 @@ function Timeline({ order }: { order: TrackedOrder }) {
           <li key={s} className="flex gap-4">
             <div className="flex flex-col items-center">
               <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs ${
+                className={`flex size-6 items-center justify-center rounded-full border text-xs ${
                   done
                     ? "border-foreground bg-foreground text-background"
                     : "border-line bg-white text-muted"

@@ -21,7 +21,7 @@ function renderSection(id: HomeSectionId) {
       return (
         <Suspense
           fallback={
-            <Skeleton className="aspect-[4/3] w-full md:aspect-auto md:h-[calc(100svh-7rem)]" />
+            <Skeleton className="aspect-4/3 w-full md:aspect-auto md:h-[calc(100svh-7rem)]" />
           }
         >
           <HeroBanners />

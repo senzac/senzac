@@ -50,7 +50,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
   return (
     <section
       className={`relative w-full overflow-hidden bg-foreground md:h-[calc(100svh-7rem)] md:max-h-[860px] md:min-h-[440px] ${
-        allMobile ? "aspect-[4/5]" : "aspect-[4/3]"
+        allMobile ? "aspect-4/5" : "aspect-4/3"
       }`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
@@ -76,7 +76,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               <img
                 src={slide.imageUrl}
                 alt="SENZAC banner"
-                className={`h-full w-full object-cover ease-out ${
+                className={`size-full object-cover ease-out ${
                   active
                     ? "scale-[1.05] duration-[9000ms] transition-transform"
                     : "scale-100 duration-1000 transition-transform"
@@ -102,7 +102,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={prev}
             aria-label="Previous banner"
-            className="absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
+            className="absolute left-4 top-1/2 z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M15 5l-7 7 7 7" />
@@ -112,7 +112,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
             type="button"
             onClick={next}
             aria-label="Next banner"
-            className="absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
+            className="absolute right-4 top-1/2 z-20 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-black backdrop-blur transition hover:bg-white md:flex"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M9 5l7 7-7 7" />
@@ -124,7 +124,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               type="button"
               onClick={() => setPlaying((p) => !p)}
               aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-              className="flex h-6 w-6 items-center justify-center text-white"
+              className="flex size-6 items-center justify-center text-white"
             >
               {playing ? (
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">

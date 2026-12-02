@@ -1,6 +1,6 @@
 function Row({ size, fill }: { size: number; fill: string }) {
   return (
-    <span className="inline-flex gap-[2px]">
+    <span className="inline-flex gap-0.5">
       {[0, 1, 2, 3, 4].map((i) => (
         <svg
           key={i}

@@ -1,13 +1,15 @@
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/admin";
+import { COURIERS, configuredCouriers } from "@/lib/couriers";
 import {
   STATUS_LABELS,
   PAYMENT_LABELS,
   METHOD_LABELS,
 } from "@/lib/order-status";
 import OrderControls from "./OrderControls";
+import CourierPanel, { type ShipmentInfo } from "./CourierPanel";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,7 +32,7 @@ export default async function AdminOrderPage({
   const { id } = await params;
   if (!UUID.test(id)) notFound();
 
-  const supabase = await createClient();
+  const { supabase, role } = await requireStaff();
 
   const { data: order } = await supabase
     .from("orders")
@@ -50,6 +52,30 @@ export default async function AdminOrderPage({
     .eq("order_id", id)
     .order("created_at", { ascending: true });
 
+  const { data: shipment } = await supabase
+    .from("shipments")
+    .select(
+      "provider, consignment_id, tracking_code, tracking_url, cod_amount, created_at"
+    )
+    .eq("order_id", id)
+    .maybeSingle();
+
+  const closed = ["cancelled", "payment_rejected", "delivered", "returned"].includes(
+    order.status
+  );
+  const unpaid =
+    order.payment_method !== "cod" && order.payment_status !== "paid";
+  const blockedReason = closed
+    ? "This order is closed."
+    : unpaid
+    ? "Approve the payment first, then you can send it to a courier."
+    : null;
+
+  const providers = configuredCouriers().map((c) => ({
+    id: c as string,
+    label: COURIERS.find((x) => x.id === c)?.label ?? c,
+  }));
+
   return (
     <div className="max-w-4xl">
       <Link
@@ -65,6 +91,24 @@ export default async function AdminOrderPage({
           {STATUS_LABELS[order.status] ?? order.status}
         </span>
         <span className="text-xs text-muted">{fmt(order.created_at)}</span>
+        <span className="ml-auto flex gap-2">
+          <a
+            href={`/admin/print/${id}?type=invoice`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border border-line bg-white px-4 py-1.5 text-[11px] uppercase tracking-wider hover:bg-foreground hover:text-background"
+          >
+            Invoice
+          </a>
+          <a
+            href={`/admin/print/${id}?type=slip`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="border border-line bg-white px-4 py-1.5 text-[11px] uppercase tracking-wider hover:bg-foreground hover:text-background"
+          >
+            Packing slip
+          </a>
+        </span>
       </div>
 
       <div className="mb-8 grid gap-6 md:grid-cols-2">
@@ -181,26 +225,47 @@ export default async function AdminOrderPage({
         </dl>
       </section>
 
-      <div className="grid gap-8 md:grid-cols-2">
-        <OrderControls
-          orderId={order.id}
-          status={order.status}
-          paymentStatus={order.payment_status}
-          method={order.payment_method}
+      <div className="mb-8">
+        <CourierPanel
+          orderId={id}
+          shipment={(shipment as ShipmentInfo) ?? null}
+          providers={providers}
+          blockedReason={blockedReason}
+          codAmount={order.payment_method === "cod" ? Number(order.total) : 0}
+          alreadyShipped={order.status === "shipped"}
         />
+      </div>
 
-        <section>
-          <h2 className="mb-3 text-sm font-medium">Timeline</h2>
-          <ol className="space-y-3 border-l border-line pl-4 text-sm">
+      <div className="grid gap-8 md:grid-cols-2">
+        <div>
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider">
+            Manage order
+          </h2>
+          <OrderControls
+            orderId={id}
+            status={order.status}
+            paymentStatus={order.payment_status}
+            method={order.payment_method}
+            canDelete={role === "admin"}
+          />
+        </div>
+
+        <div>
+          <h2 className="mb-3 text-sm font-medium uppercase tracking-wider">
+            History
+          </h2>
+          <ul className="space-y-3 border-l border-line pl-4 text-sm">
             {(history ?? []).map((h) => (
               <li key={h.id}>
-                <p className="font-medium">{STATUS_LABELS[h.status] ?? h.status}</p>
+                <p className="font-medium">
+                  {STATUS_LABELS[h.status] ?? h.status}
+                </p>
                 {h.note && <p className="text-muted">{h.note}</p>}
                 <p className="text-xs text-muted">{fmt(h.created_at)}</p>
               </li>
             ))}
-          </ol>
-        </section>
+          </ul>
+        </div>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export default function WishlistButton({
       type="button"
       onClick={() => wl.toggle(productId)}
       aria-label={active ? "Remove from wishlist" : "Add to wishlist"}
-      className={`flex h-9 w-9 items-center justify-center rounded-full bg-white/90 hover:bg-white ${className}`}
+      className={`flex size-9 items-center justify-center rounded-full bg-white/90 hover:bg-white ${className}`}
     >
       <svg
         width="18"

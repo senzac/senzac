@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { adminLogout } from "../login/actions";
 
-const groups = [
-  {
-    title: "Overview",
-    links: [{ href: "/admin", label: "Dashboard" }],
-  },
+type Group = { title: string; links: { href: string; label: string }[] };
+
+const ADMIN_GROUPS: Group[] = [
+  { title: "Overview", links: [{ href: "/admin", label: "Dashboard" }] },
   {
     title: "Sales",
     links: [
@@ -19,6 +18,7 @@ const groups = [
       { href: "/admin/bundles", label: "Bundles" },
       { href: "/admin/shipping", label: "Shipping" },
       { href: "/admin/payment", label: "Payment" },
+      { href: "/admin/courier", label: "Courier" },
     ],
   },
   {
@@ -45,21 +45,57 @@ const groups = [
       { href: "/admin/banners", label: "Banners" },
       { href: "/admin/marketing", label: "Ads & Tracking" },
       { href: "/admin/settings", label: "Settings" },
+      { href: "/admin/staff", label: "Staff accounts" },
     ],
   },
 ];
 
+const STAFF_GROUPS: Group[] = [
+  { title: "Sales", links: [{ href: "/admin/orders", label: "Orders" }] },
+  {
+    title: "Customers",
+    links: [
+      { href: "/admin/customers", label: "Customers" },
+      { href: "/admin/messages", label: "Messages" },
+    ],
+  },
+  { title: "Catalog", links: [{ href: "/admin/inventory", label: "Inventory" }] },
+];
+
+const STAFF_ALLOWED = [
+  "/admin/orders",
+  "/admin/customers",
+  "/admin/messages",
+  "/admin/inventory",
+];
+
 export default function AdminNav({
   email,
+  role,
   unreadMessages,
   pendingReviews,
 }: {
   email: string;
+  role: string;
   unreadMessages: number;
   pendingReviews: number;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  const isStaff = role === "staff";
+  const groups = isStaff ? STAFF_GROUPS : ADMIN_GROUPS;
+
+  // Staff onno page-e dhukle Orders-e pathiye dao
+  useEffect(() => {
+    if (
+      isStaff &&
+      !STAFF_ALLOWED.some((p) => pathname === p || pathname.startsWith(p + "/"))
+    ) {
+      router.replace("/admin/orders");
+    }
+  }, [isStaff, pathname, router]);
 
   const badges: Record<string, number> = {
     "/admin/messages": unreadMessages,
@@ -98,7 +134,9 @@ export default function AdminNav({
                   {n > 0 && (
                     <span
                       className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-semibold ${
-                        active ? "bg-background text-foreground" : "bg-foreground text-background"
+                        active
+                          ? "bg-background text-foreground"
+                          : "bg-foreground text-background"
                       }`}
                     >
                       {n}
@@ -115,7 +153,10 @@ export default function AdminNav({
 
   const account = (
     <div className="mt-6">
-      <p className="mb-3 truncate text-xs text-muted">{email}</p>
+      <p className="truncate text-xs text-muted">{email}</p>
+      <p className="mb-3 text-[10px] uppercase tracking-[0.2em] text-muted">
+        {isStaff ? "Staff" : "Admin"}
+      </p>
       <div className="flex gap-2">
         <Link
           href="/"
@@ -144,7 +185,7 @@ export default function AdminNav({
           <div className="flex items-center gap-2">
             <Image src="/logo/icon-black.svg" alt="" width={24} height={24} />
             <span className="font-brand text-xl font-semibold uppercase tracking-[0.15em]">
-              Admin
+              {isStaff ? "Staff" : "Admin"}
             </span>
           </div>
           <button
@@ -175,7 +216,7 @@ export default function AdminNav({
         <div className="mb-8 flex items-center gap-2">
           <Image src="/logo/icon-black.svg" alt="" width={28} height={28} />
           <span className="font-brand text-xl font-semibold uppercase tracking-[0.15em]">
-            Admin
+            {isStaff ? "Staff" : "Admin"}
           </span>
         </div>
         <div className="flex-1">{items}</div>

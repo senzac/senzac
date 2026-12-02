@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireStaff } from "@/lib/admin";
 import {
   STATUS_LABELS,
   PAYMENT_LABELS,
@@ -36,7 +36,7 @@ export default async function AdminOrdersPage({
   const pay = first(sp.pay);
   const page = Math.max(1, Math.floor(Number(first(sp.page)) || 1));
 
-  const supabase = await createClient();
+  const { supabase, role } = await requireStaff();
 
   let query = supabase
     .from("orders")
@@ -76,7 +76,15 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-semibold">Orders</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Orders</h1>
+        <a
+          href="/admin/export/orders"
+          className="border border-line bg-white px-5 py-2 text-xs uppercase tracking-wider hover:bg-foreground hover:text-background"
+        >
+          Export CSV (Excel)
+        </a>
+      </div>
 
       <form method="get" className="mb-6 flex flex-wrap gap-3">
         <input
@@ -183,7 +191,7 @@ export default async function AdminOrdersPage({
         </div>
       )}
 
-      <DangerZone total={allCount ?? 0} />
+      {role === "admin" && <DangerZone total={allCount ?? 0} />}
     </div>
   );
 }

@@ -35,7 +35,7 @@ export default function ProductReviews({
 
   return (
     <section id="reviews" className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
-      <h2 className="mb-8 font-brand text-3xl font-semibold uppercase tracking-[0.1em] md:text-4xl">
+      <h2 className="mb-8 font-brand text-3xl font-semibold uppercase tracking-widest md:text-4xl">
         Reviews
       </h2>
 

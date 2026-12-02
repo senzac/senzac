@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, requireStaff } from "@/lib/admin";
 import { notifyOrderStatus } from "@/lib/order-emails";
 import { notifyRestockForOrder } from "@/lib/stock-notify";
 
@@ -32,7 +32,7 @@ async function run(
 ): Promise<OrderResult> {
   if (!UUID.test(orderId)) return { error: "Invalid order ID." };
   const cleanNote = note.trim().slice(0, 300);
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireStaff();
 
   const { error } = await supabase.rpc("set_order_status", {
     p_order_id: orderId,
@@ -93,7 +93,7 @@ export async function rejectPayment(
   );
 }
 
-// Ekta order puro muche fela
+// Shudhu Admin: ekta order puro muche fela
 export async function deleteOrder(orderId: string): Promise<OrderResult> {
   if (!UUID.test(orderId)) return { error: "Invalid order ID." };
   const { supabase } = await requireAdmin();
@@ -107,7 +107,7 @@ export async function deleteOrder(orderId: string): Promise<OrderResult> {
   return { ok: true };
 }
 
-// Shob order muche fela (test data)
+// Shudhu Admin: shob order muche fela (test data)
 export async function clearAllOrders(confirm: string): Promise<OrderResult> {
   const { supabase } = await requireAdmin();
 
@@ -122,6 +122,8 @@ export async function clearAllOrders(confirm: string): Promise<OrderResult> {
   }
 
   revalidatePath("/admin", "layout");
-  const deleted = Number((data as { orders_deleted?: number } | null)?.orders_deleted ?? 0);
+  const deleted = Number(
+    (data as { orders_deleted?: number } | null)?.orders_deleted ?? 0
+  );
   return { ok: true, deleted };
 }

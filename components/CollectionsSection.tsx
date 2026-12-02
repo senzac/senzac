@@ -81,14 +81,14 @@ export default async function CollectionsSection() {
               <Reveal key={c.id} delay={(i % 5) * 80} className={cls}>
                 <Link
                   href={`/collections/${c.slug}`}
-                  className="group relative block h-full w-full overflow-hidden bg-foreground"
+                  className="group relative block size-full overflow-hidden bg-foreground"
                 >
                   {c.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={c.image_url}
                       alt={c.name}
-                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                      className="absolute inset-0 size-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                       loading="lazy"
                     />
                   )}

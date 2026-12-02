@@ -2,7 +2,7 @@
 
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, requireStaff } from "@/lib/admin";
 import { notifyBackInStock } from "@/lib/stock-notify";
 
 export type VariantResult = { error?: string; ok?: boolean };
@@ -22,11 +22,11 @@ export async function addVariant(
   const sku = String(formData.get("sku") ?? "").trim().toUpperCase();
   const stock = Number(formData.get("stock") ?? 0);
 
-  if (!size) return { error: "Please enter a size (e.g. M)." };
-  if (!color) return { error: "Please enter a color (e.g. Black)." };
-  if (!sku) return { error: "Please enter a SKU (e.g. TEE-M-BLK)." };
+  if (!size) return { error: "Enter a size (for example M)." };
+  if (!color) return { error: "Enter a color (for example Black)." };
+  if (!sku) return { error: "Enter a SKU (for example TEE-M-BLK)." };
   if (!Number.isInteger(stock) || stock < 0) {
-    return { error: "Stock must be a whole number, 0 or more." };
+    return { error: "Stock must be 0 or a whole number above 0." };
   }
 
   const { error } = await supabase.from("product_variants").insert({
@@ -39,7 +39,7 @@ export async function addVariant(
 
   if (error) {
     if (error.code === "23505") {
-      return { error: "This SKU or size + color combination already exists." };
+      return { error: "This SKU or this size + color already exists." };
     }
     return { error: "Could not save: " + error.message };
   }
@@ -48,6 +48,7 @@ export async function addVariant(
   return { ok: true };
 }
 
+// Admin ar Staff duijon-i stock bodlate pare
 export async function updateVariant(
   variantId: string,
   productId: string,
@@ -58,9 +59,9 @@ export async function updateVariant(
     return { error: "Invalid ID." };
   }
   if (!Number.isInteger(stock) || stock < 0) {
-    return { error: "Stock must be a whole number, 0 or more." };
+    return { error: "Stock must be 0 or a whole number above 0." };
   }
-  const { supabase } = await requireAdmin();
+  const { supabase } = await requireStaff();
 
   const { error } = await supabase
     .from("product_variants")
@@ -78,6 +79,7 @@ export async function updateVariant(
   }
 
   revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/admin/inventory");
   return { ok: true };
 }
 

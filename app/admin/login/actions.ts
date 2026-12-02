@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { clientIp, isLimited, recordHit } from "@/lib/rate-limit";
 
 type LoginState = { error?: string } | undefined;
 
@@ -16,6 +17,16 @@ export async function adminLogin(
     return { error: "Please enter your email and password." };
   }
 
+  const ip = await clientIp();
+  const emailKey = email.toLowerCase();
+
+  if (
+    (await isLimited("admin_login_ip", ip, 15, 600)) ||
+    (await isLimited("admin_login_email", emailKey, 8, 900))
+  ) {
+    return { error: "Too many attempts. Please try again in a few minutes." };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
@@ -23,6 +34,8 @@ export async function adminLogin(
   });
 
   if (error || !data.user) {
+    await recordHit("admin_login_ip", ip);
+    await recordHit("admin_login_email", emailKey);
     return { error: "Email or password is incorrect." };
   }
 
@@ -32,12 +45,13 @@ export async function adminLogin(
     .eq("id", data.user.id)
     .single();
 
-  if (profile?.role !== "admin") {
+  const role = profile?.role;
+  if (role !== "admin" && role !== "staff") {
     await supabase.auth.signOut();
     return { error: "This account does not have admin access." };
   }
 
-  redirect("/admin");
+  redirect(role === "admin" ? "/admin" : "/admin/orders");
 }
 
 export async function adminLogout() {

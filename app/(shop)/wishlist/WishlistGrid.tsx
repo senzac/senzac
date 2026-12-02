@@ -53,13 +53,13 @@ function Card({
   return (
     <div className="text-center">
       <Link href={`/products/${item.slug}`} className="block">
-        <div className="aspect-[3/4] w-full overflow-hidden bg-line">
+        <div className="aspect-3/4 w-full overflow-hidden bg-line">
           {item.image && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={item.image}
               alt={item.name}
-              className="h-full w-full object-cover"
+              className="size-full object-cover"
             />
           )}
         </div>
