@@ -1,15 +1,20 @@
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { requireStaff } from "@/lib/admin";
 import { COURIERS, configuredCouriers } from "@/lib/couriers";
+import { syncShipmentById } from "@/lib/couriers/sync";
+import { parseCourierDefaults } from "@/lib/courier-settings";
 import {
   STATUS_LABELS,
   PAYMENT_LABELS,
   METHOD_LABELS,
 } from "@/lib/order-status";
 import OrderControls from "./OrderControls";
-import CourierPanel, { type ShipmentInfo } from "./CourierPanel";
+import CourierPanel, {
+  type ShipmentInfo,
+  type ShipmentEvent,
+} from "./CourierPanel";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -55,10 +60,39 @@ export default async function AdminOrderPage({
   const { data: shipment } = await supabase
     .from("shipments")
     .select(
-      "provider, consignment_id, tracking_code, tracking_url, cod_amount, created_at"
+      "id, provider, consignment_id, tracking_code, tracking_url, cod_amount, created_at, status, is_final, last_synced_at"
     )
     .eq("order_id", id)
     .maybeSingle();
+
+  let events: ShipmentEvent[] = [];
+  if (shipment) {
+    const { data: ev } = await supabase
+      .from("shipment_events")
+      .select("id, status, message, created_at")
+      .eq("shipment_id", shipment.id)
+      .order("created_at", { ascending: false })
+      .limit(20);
+    events = (ev ?? []) as ShipmentEvent[];
+
+    // 10 minute-er beshi purono hole background-e courier theke status ene rakhi
+    const last = shipment.last_synced_at
+      ? new Date(shipment.last_synced_at as string).getTime()
+      : 0;
+    if (!shipment.is_final && Date.now() - last > 10 * 60 * 1000) {
+      const shipmentId = shipment.id as string;
+      after(async () => {
+        await syncShipmentById(shipmentId);
+      });
+    }
+  }
+
+  const { data: setting } = await supabase
+    .from("site_settings")
+    .select("value")
+    .eq("key", "courier")
+    .maybeSingle();
+  const defaults = parseCourierDefaults(setting?.value);
 
   const closed = ["cancelled", "payment_rejected", "delivered", "returned"].includes(
     order.status
@@ -229,10 +263,12 @@ export default async function AdminOrderPage({
         <CourierPanel
           orderId={id}
           shipment={(shipment as ShipmentInfo) ?? null}
+          events={events}
           providers={providers}
           blockedReason={blockedReason}
           codAmount={order.payment_method === "cod" ? Number(order.total) : 0}
           alreadyShipped={order.status === "shipped"}
+          defaults={defaults}
         />
       </div>
 

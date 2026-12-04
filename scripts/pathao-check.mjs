@@ -1,33 +1,17 @@
 import { existsSync, readFileSync } from "node:fs";
 
-const FILES = [
-  "lib/couriers/types.ts",
-  "lib/couriers/steadfast.ts",
-  "lib/couriers/pathao.ts",
-  "lib/couriers/pathao-stores.ts",
-  "lib/couriers/index.ts",
-  "app/admin/(panel)/courier/actions.ts",
-  "app/admin/(panel)/courier/CourierTest.tsx",
-  "app/admin/(panel)/courier/page.tsx",
-  "app/admin/(panel)/orders/courier-actions.ts",
-  "app/admin/(panel)/orders/[id]/CourierPanel.tsx",
-];
-
-// Pathao-r nijer dewa public test (sandbox) value
 const OFFICIAL = {
-  PATHAO_BASE_URL: "https://courier-api-sandbox.pathao.com",
-  PATHAO_CLIENT_ID: "7N1aMJQbWm",
-  PATHAO_CLIENT_SECRET: "wRcaibZkUdSNz2EI9ZyuXLINrnAv0TdPUPXMnD39",
-  PATHAO_USERNAME: "test@pathao.com",
-  PATHAO_PASSWORD: "lovePathao",
+  base: "https://courier-api-sandbox.pathao.com",
+  id: "7N1aMJQbWm",
+  secret: "wRcaibZkUdSNz2EI9ZyuXLINrnAv0TdPUPXMnD39",
+  user: "test@pathao.com",
+  pass: "lovePathao",
 };
-
-const KEYS = [...Object.keys(OFFICIAL), "PATHAO_STORE_ID"];
 
 const mask = (s) =>
   s.length <= 4 ? "*".repeat(s.length) : s.slice(0, 2) + "***" + s.slice(-2);
 
-async function tryLogin(base, cid, secret, user, pass) {
+async function tryLogin(base, id, secret, user, pass) {
   try {
     const res = await fetch(
       `${base.replace(/\/$/, "")}/aladdin/api/v1/issue-token`,
@@ -35,7 +19,7 @@ async function tryLogin(base, cid, secret, user, pass) {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify({
-          client_id: cid,
+          client_id: id,
           client_secret: secret,
           username: user,
           password: pass,
@@ -52,75 +36,94 @@ async function tryLogin(base, cid, secret, user, pass) {
   }
 }
 
-console.log("== 1. Files ==");
-for (const f of FILES) console.log(existsSync(f) ? "OK     " : "MISSING", f);
-
-console.log("\n== 2. .env.local (Pathao lines) ==");
 if (!existsSync(".env.local")) {
   console.log(".env.local not found. Run this from C:\\projects\\senzac");
   process.exit(1);
 }
-
 const raw = readFileSync(".env.local", "utf8").replace(/^\uFEFF/, "");
-const found = {};
-raw.split(/\r?\n/).forEach((line, i) => {
-  const m = line.match(/^\s*(PATHAO_[A-Z_]+)\s*=(.*)$/);
-  if (m) (found[m[1]] ||= []).push({ line: i + 1, value: m[2] });
-});
 
-const mine = {};
-for (const key of KEYS) {
-  const list = found[key];
-  if (!list) {
-    console.log(`${key}: MISSING`);
+function line(name) {
+  let last = null;
+  for (const l of raw.split(/\r?\n/)) {
+    const m = l.match(new RegExp(`^\\s*${name}\\s*=(.*)$`));
+    if (m) last = m[1];
+  }
+  return last;
+}
+
+// Tumi ja likhecho
+function typed(v) {
+  let s = (v ?? "").trim();
+  const q = s.match(/^(["'])(.*)\1$/);
+  if (q) s = q[2];
+  else s = s.split("#")[0].trim();
+  return s.replace(/\\\$/g, "$");
+}
+
+// Next.js ja dekhe ($ expand hoy, # comment hoy)
+function seen(v) {
+  let s = (v ?? "").trim();
+  const q = s.match(/^(["'])(.*)\1$/);
+  if (q) s = q[2];
+  else s = s.split("#")[0].trim();
+  return s
+    .replace(/\\\$/g, "\u0000")
+    .replace(/\$\{?[A-Za-z_][A-Za-z0-9_]*\}?/g, "")
+    .replace(/\u0000/g, "$");
+}
+
+const names = {
+  base: "PATHAO_BASE_URL",
+  id: "PATHAO_CLIENT_ID",
+  secret: "PATHAO_CLIENT_SECRET",
+  user: "PATHAO_USERNAME",
+  pass: "PATHAO_PASSWORD",
+};
+
+const t = {};
+const s = {};
+console.log("== Your .env.local ==");
+for (const [k, name] of Object.entries(names)) {
+  const v = line(name);
+  if (v === null) {
+    console.log(`${name}: MISSING`);
+    t[k] = "";
+    s[k] = "";
     continue;
   }
-  if (list.length > 1) {
-    console.log(
-      `${key}: WARNING it appears ${list.length} times (lines ${list.map((x) => x.line).join(", ")}). The last one is used.`
-    );
-  }
-  const v = list[list.length - 1].value;
-  const problems = [];
-  if (v !== v.trim()) problems.push("space before/after the value");
-  if (/^\s*["'].*["']\s*$/.test(v)) problems.push("value is inside quotes");
-  if (v.includes("#")) problems.push("contains # (everything after it may be cut)");
-  const clean = v.trim().replace(/^["']|["']$/g, "");
-  mine[key] = clean;
-
-  let note = "";
-  if (key in OFFICIAL) {
-    note =
-      clean === OFFICIAL[key]
-        ? " | same as Pathao sandbox test value"
-        : " | DIFFERENT from Pathao sandbox test value";
-  }
-  const shown = key === "PATHAO_BASE_URL" ? clean : mask(clean);
+  t[k] = typed(v);
+  s[k] = seen(v);
+  const changed = t[k] !== s[k];
+  const same =
+    k !== "base" && OFFICIAL[k] === t[k] ? " | = Pathao sandbox test value" : "";
   console.log(
-    `${key}: ${shown} (${clean.length} chars)${note}${
-      problems.length ? " | PROBLEM: " + problems.join(", ") : ""
+    `${name}: ${k === "base" ? t[k] : mask(t[k])} (${t[k].length} chars)${same}${
+      changed
+        ? `  <-- PROBLEM: Next.js sees ${s[k].length} chars (a $ or # is changing it)`
+        : ""
     }`
   );
 }
 
-console.log("\n== 3. Pathao sandbox with the OFFICIAL test values ==");
+console.log("\nA) Pathao official sandbox test values:");
 console.log(
-  await tryLogin(
-    OFFICIAL.PATHAO_BASE_URL,
-    OFFICIAL.PATHAO_CLIENT_ID,
-    OFFICIAL.PATHAO_CLIENT_SECRET,
-    OFFICIAL.PATHAO_USERNAME,
-    OFFICIAL.PATHAO_PASSWORD
-  )
+  await tryLogin(OFFICIAL.base, OFFICIAL.id, OFFICIAL.secret, OFFICIAL.user, OFFICIAL.pass)
 );
 
-console.log("\n== 4. Pathao with YOUR values ==");
-console.log(
-  await tryLogin(
-    mine.PATHAO_BASE_URL || OFFICIAL.PATHAO_BASE_URL,
-    mine.PATHAO_CLIENT_ID || "",
-    mine.PATHAO_CLIENT_SECRET || "",
-    mine.PATHAO_USERNAME || "",
-    mine.PATHAO_PASSWORD || ""
-  )
-);
+const base = t.base || OFFICIAL.base;
+console.log("\nB) Your values, exactly as you typed them:");
+const b = await tryLogin(base, t.id, t.secret, t.user, t.pass);
+console.log(b);
+
+console.log("\nC) Your values, as Next.js sees them:");
+const c = await tryLogin(base, s.id, s.secret, s.user, s.pass);
+console.log(c);
+
+console.log("\n== Meaning ==");
+if (b.startsWith("OK") && !c.startsWith("OK")) {
+  console.log("Your password is right, but $ or # breaks it in .env.local. Use \\$ for $ and wrap the value in \"...\" for #. Or set a simple password.");
+} else if (b.startsWith("OK") && c.startsWith("OK")) {
+  console.log("Everything is fine. Restart the dev server (Ctrl+C, npm run dev) and test again.");
+} else {
+  console.log("Pathao does not accept this username/password. Use your Pathao merchant EMAIL (not phone), and set a new password with Forgot password on Pathao.");
+}

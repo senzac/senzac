@@ -2,16 +2,29 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { statusLabel } from "@/lib/couriers/status";
 import { sendToCourier } from "../courier-actions";
+import { syncOneShipment } from "../../courier/sync-actions";
 
 export type ShipmentInfo = {
+  id: string;
   provider: string;
   consignment_id: string;
   tracking_code: string | null;
   tracking_url: string | null;
   cod_amount: number;
   created_at: string;
+  status: string | null;
+  is_final: boolean;
+  last_synced_at: string | null;
 } | null;
+
+export type ShipmentEvent = {
+  id: string;
+  status: string;
+  message: string | null;
+  created_at: string;
+};
 
 const inputClass =
   "w-full border border-line bg-white px-3 py-2 text-sm outline-none focus:border-foreground";
@@ -27,23 +40,33 @@ function fmt(iso: string) {
 export default function CourierPanel({
   orderId,
   shipment,
+  events,
   providers,
   blockedReason,
   codAmount,
   alreadyShipped,
+  defaults,
 }: {
   orderId: string;
   shipment: ShipmentInfo;
+  events: ShipmentEvent[];
   providers: { id: string; label: string }[];
   blockedReason: string | null;
   codAmount: number;
   alreadyShipped: boolean;
+  defaults: { courier: string; weight: number; markShipped: boolean };
 }) {
   const router = useRouter();
-  const [provider, setProvider] = useState(providers[0]?.id ?? "");
-  const [weight, setWeight] = useState("0.5");
+  const firstProvider = providers.some((p) => p.id === defaults.courier)
+    ? defaults.courier
+    : providers[0]?.id ?? "";
+
+  const [provider, setProvider] = useState(firstProvider);
+  const [weight, setWeight] = useState(String(defaults.weight));
   const [note, setNote] = useState("");
-  const [markShipped, setMarkShipped] = useState(!alreadyShipped);
+  const [markShipped, setMarkShipped] = useState(
+    defaults.markShipped && !alreadyShipped
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,16 +92,34 @@ export default function CourierPanel({
     setBusy(false);
   }
 
+  async function refresh() {
+    if (!shipment) return;
+    setBusy(true);
+    setError(null);
+    const res = await syncOneShipment(shipment.id);
+    if (res.error) setError(res.error);
+    router.refresh();
+    setBusy(false);
+  }
+
   if (shipment) {
     const label =
       providers.find((p) => p.id === shipment.provider)?.label ??
       (shipment.provider === "pathao" ? "Pathao" : "Steadfast");
+
     return (
       <section className="border border-line bg-white p-5 text-sm">
         <h2 className="mb-3 text-xs font-medium uppercase tracking-wider text-muted">
           Courier
         </h2>
-        <p className="font-medium">{label}</p>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-medium">{label}</p>
+          <span className="border border-foreground px-2 py-0.5 text-[10px] uppercase tracking-wider">
+            {statusLabel(shipment.status)}
+          </span>
+        </div>
+
         <p className="mt-2">
           Consignment ID:{" "}
           <span className="font-mono font-medium">{shipment.consignment_id}</span>
@@ -95,16 +136,45 @@ export default function CourierPanel({
             Tk {Number(shipment.cod_amount)}
           </span>
         </p>
-        <p className="text-xs text-muted">Sent {fmt(shipment.created_at)}</p>
-        {shipment.tracking_url && (
-          <a
-            href={shipment.tracking_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-block border border-line px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-foreground hover:text-background"
+        <p className="text-xs text-muted">
+          Sent {fmt(shipment.created_at)}
+          {shipment.last_synced_at &&
+            ` | Checked ${fmt(shipment.last_synced_at)}`}
+        </p>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={refresh}
+            disabled={busy}
+            className="border border-foreground px-4 py-2 text-[11px] uppercase tracking-wider transition-colors hover:bg-foreground hover:text-background disabled:opacity-60"
           >
-            Track parcel
-          </a>
+            {busy ? "Checking..." : "Refresh status"}
+          </button>
+          {shipment.tracking_url && (
+            <a
+              href={shipment.tracking_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border border-line px-4 py-2 text-[11px] uppercase tracking-wider hover:bg-foreground hover:text-background"
+            >
+              Track parcel
+            </a>
+          )}
+        </div>
+
+        {error && <p className="mt-3 text-red-600">{error}</p>}
+
+        {events.length > 0 && (
+          <ul className="mt-5 space-y-3 border-l border-line pl-4">
+            {events.map((e) => (
+              <li key={e.id}>
+                <p className="font-medium">{statusLabel(e.status)}</p>
+                {e.message && <p className="text-muted">{e.message}</p>}
+                <p className="text-xs text-muted">{fmt(e.created_at)}</p>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     );

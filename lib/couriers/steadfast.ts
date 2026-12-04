@@ -15,6 +15,33 @@ function headers() {
   };
 }
 
+type Json = Record<string, unknown> | null;
+
+async function readBody(res: Response) {
+  const text = await res.text();
+  let json: Json = null;
+  try {
+    json = JSON.parse(text) as Json;
+  } catch {
+    json = null;
+  }
+  return { text, json };
+}
+
+// Error-e HTTP code ar Steadfast-er asol uttor dekhabe
+function describe(res: Response, text: string, json: Json) {
+  const parts: string[] = [`HTTP ${res.status}`];
+  const msg =
+    typeof json?.message === "string" ? (json.message as string).trim() : "";
+  if (msg) parts.push(msg);
+  if (json?.errors) parts.push(JSON.stringify(json.errors).slice(0, 300));
+  if (!msg && !json?.errors) {
+    const raw = (json ? JSON.stringify(json) : text).replace(/\s+/g, " ");
+    parts.push(raw.slice(0, 300) || "(empty response)");
+  }
+  return parts.join(" - ");
+}
+
 export async function createSteadfastOrder(
   p: ParcelInput
 ): Promise<ParcelResult> {
@@ -29,27 +56,23 @@ export async function createSteadfastOrder(
       recipient_address: p.address.slice(0, 250),
       cod_amount: Math.round(p.codAmount),
       note: p.note.slice(0, 200),
+      item_description: p.description.slice(0, 200),
+      total_lot: p.quantity,
     }),
   });
 
-  const json = await res.json().catch(() => null);
+  const { text, json } = await readBody(res);
+  const c = json?.consignment as Record<string, unknown> | undefined;
 
-  if (!res.ok || !json || json.status !== 200 || !json.consignment) {
-    const details = json?.errors
-      ? " " + JSON.stringify(json.errors).slice(0, 300)
-      : "";
-    throw new Error(
-      `Steadfast: ${json?.message ?? res.statusText ?? "request failed"}${details}`
-    );
+  if (!res.ok || !c) {
+    throw new Error(`Steadfast: ${describe(res, text, json)}`);
   }
 
-  const c = json.consignment;
+  const tracking = c.tracking_code ? String(c.tracking_code) : null;
   return {
-    consignmentId: String(c.consignment_id),
-    trackingCode: c.tracking_code ? String(c.tracking_code) : null,
-    trackingUrl: c.tracking_code
-      ? `https://steadfast.com.bd/t/${c.tracking_code}`
-      : null,
+    consignmentId: String(c.consignment_id ?? ""),
+    trackingCode: tracking,
+    trackingUrl: tracking ? `https://steadfast.com.bd/t/${tracking}` : null,
     status: c.status ? String(c.status) : null,
   };
 }
@@ -59,11 +82,9 @@ export async function checkSteadfast(): Promise<string> {
     headers: headers(),
     cache: "no-store",
   });
-  const json = await res.json().catch(() => null);
+  const { text, json } = await readBody(res);
   if (!res.ok || !json || json.status !== 200) {
-    throw new Error(
-      `Steadfast: ${json?.message ?? "could not connect. Check your keys."}`
-    );
+    throw new Error(`Steadfast: ${describe(res, text, json)}`);
   }
   return `Connected. Steadfast balance: Tk ${json.current_balance}`;
 }
