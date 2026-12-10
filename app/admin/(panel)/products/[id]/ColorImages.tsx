@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { optimizeImage } from "@/lib/image-optimize";
 import { setColorImages, clearColorImages } from "./color-image-actions";
 
 export type ColorImageItem = {
@@ -14,7 +15,8 @@ export type ColorImageItem = {
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024;
 
-async function upload(file: File): Promise<string> {
+async function upload(original: File): Promise<string> {
+  const file = await optimizeImage(original);
   if (!ALLOWED.includes(file.type)) {
     throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { optimizeImage } from "@/lib/image-optimize";
 import {
   createCollection,
   updateCollection,
@@ -22,7 +23,8 @@ export type CollectionItem = {
 const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 5 * 1024 * 1024;
 
-async function uploadImage(file: File): Promise<string> {
+async function uploadImage(original: File): Promise<string> {
+  const file = await optimizeImage(original);
   if (!ALLOWED.includes(file.type)) {
     throw new Error("Only JPG, PNG or WEBP images are allowed.");
   }
